@@ -1,278 +1,392 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import dynamic from 'next/dynamic'
 import { useLangStore } from '@/store/useLangStore'
 import { T } from '@/lib/translations'
 
-const Face3D = dynamic(() => import('@/components/ui/Face3D'), {
-  ssr: false,
-  loading: () => (
-    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#00ffcc', boxShadow: '0 0 12px #00ffcc' }} />
-    </div>
-  ),
-})
-
+// ── 19 compétences ──
 const SKILLS = [
-  { id: 'react',  color: '#00ffcc', side: 'left',  label: 'React / Next.js', icon: '⚛' },
-  { id: 'node',   color: '#ffd93d', side: 'left',  label: 'Node.js / API',   icon: '⬡' },
-  { id: 'docker', color: '#00ffcc', side: 'left',  label: 'Docker / CI-CD',  icon: '◉' },
-  { id: 'ts',     color: '#9b5de5', side: 'right', label: 'TypeScript',      icon: 'TS' },
-  { id: 'db',     color: '#ff6b6b', side: 'right', label: 'PostgreSQL',      icon: '◈' },
-  { id: 'design', color: '#9b5de5', side: 'right', label: 'UI / Figma',      icon: '✦' },
+  { id: 'react',    label: 'React',          icon: '⚛',  color: '#00ffcc' },
+  { id: 'nextjs',   label: 'Next.js',        icon: '▲',  color: '#e8e8f0' },
+  { id: 'ts',       label: 'TypeScript',     icon: 'TS', color: '#3b82f6' },
+  { id: 'node',     label: 'Node.js',        icon: '⬡',  color: '#84cc16' },
+  { id: 'express',  label: 'Express',        icon: '⬡',  color: '#9ca3af' },
+  { id: 'pg',       label: 'PostgreSQL',     icon: '◈',  color: '#60a5fa' },
+  { id: 'mongo',    label: 'MongoDB',        icon: '◉',  color: '#4ade80' },
+  { id: 'docker',   label: 'Docker',         icon: '◈',  color: '#38bdf8' },
+  { id: 'git',      label: 'Git / GitLab',   icon: '⊕',  color: '#fb923c' },
+  { id: 'tailwind', label: 'Tailwind',       icon: '◎',  color: '#22d3ee' },
+  { id: 'flutter',  label: 'Flutter',        icon: '✦',  color: '#67e8f9' },
+  { id: 'figma',    label: 'Figma',          icon: '✦',  color: '#f472b6' },
+  { id: 'prompt',   label: 'Prompt Eng.',    icon: '🤖', color: '#a78bfa' },
+  { id: 'api',      label: 'REST API / JWT', icon: '⚡', color: '#fbbf24' },
+  { id: 'cicd',     label: 'CI/CD Pipeline', icon: '⟳',  color: '#34d399' },
+  { id: 'vercel',   label: 'Vercel',         icon: '▲',  color: '#e8e8f0' },
+  { id: 'stripe',   label: 'Stripe',         icon: '◈',  color: '#818cf8' },
+  { id: 'vue',      label: 'Vue.js',         icon: '◉',  color: '#4ade80' },
+  { id: 'python',   label: 'Python',         icon: '🐍', color: '#facc15' },
 ]
 
-function SkillBadge({ skill, i, dir }: { skill: typeof SKILLS[0]; i: number; dir: 'left' | 'right' }) {
-  const isLeft = dir === 'left'
-  return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 6,
-        flexDirection: isLeft ? 'row' : 'row-reverse',
-      }}
-    >
-      {/* Badge */}
-      <div style={{
-        background: 'rgba(4,4,10,0.88)',
-        border: `1px solid ${skill.color}40`,
-        padding: '4px 10px',
-        backdropFilter: 'blur(10px)',
-        display: 'flex', alignItems: 'center', gap: 5,
-        whiteSpace: 'nowrap',
-      }}>
-        <span style={{ color: skill.color, fontFamily: 'Space Mono,monospace', fontSize: '8px', fontWeight: 700 }}>{skill.icon}</span>
-        <span style={{ color: '#c8c8e0', fontFamily: 'Space Mono,monospace', fontSize: '7px', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{skill.label}</span>
-      </div>
-      {/* Ligne */}
-      <div style={{
-        width: 16, height: 1, flexShrink: 0,
-        background: isLeft
-          ? `linear-gradient(to right, ${skill.color}80, ${skill.color}20)`
-          : `linear-gradient(to left, ${skill.color}80, ${skill.color}20)`,
-      }} />
-      {/* Point */}
-      <div style={{ position: 'relative', flexShrink: 0 }}>
-        <span style={{
-          position: 'absolute', width: 18, height: 18, borderRadius: '50%',
-          background: skill.color + '20', top: -4, left: -4,
-          animation: 'ping 2.2s ease-out infinite',
-          animationDelay: `${i * 0.4}s`,
-        }} />
-        <span style={{ display: 'block', width: 8, height: 8, borderRadius: '50%', background: skill.color, boxShadow: `0 0 6px ${skill.color}, 0 0 14px ${skill.color}55` }} />
-      </div>
-    </div>
-  )
-}
+// ── 4 orbites pour 19 badges ──
+// skills = index dans SKILLS[]
+const ORBIT_DEFS = [
+  { rxFactor: 0.40, ryFactor: 0.26, speed:  0.00016, tilt: -10, skillIdxs: [0, 3, 6, 9,  12, 15, 18] }, // 7
+  { rxFactor: 0.30, ryFactor: 0.19, speed: -0.00024, tilt:  14, skillIdxs: [1, 4, 7, 10, 13, 16]     }, // 6
+  { rxFactor: 0.20, ryFactor: 0.13, speed:  0.00038, tilt:   6, skillIdxs: [2, 5, 8, 11, 14]         }, // 5
+  { rxFactor: 0.11, ryFactor: 0.07, speed: -0.00055, tilt:  -4, skillIdxs: [17]                       }, // 1 — Stripe seul au centre
+]
+
+interface BadgePos { x: number; y: number }
 
 export default function HeroSection() {
-  const { lang } = useLangStore()
-  const t = T[lang].hero
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const animRef = useRef<number>(0)
-  const [mounted, setMounted] = useState(false)
-  const [faceSize, setFaceSize] = useState(240)
-  const [isMobile, setIsMobile] = useState(false)
+  const { lang }   = useLangStore()
+  const t          = T[lang].hero
+  const sectionRef = useRef<HTMLElement>(null)
+  const canvasRef  = useRef<HTMLCanvasElement>(null)
+  const animRef    = useRef<number>(0)
+  const mouse      = useRef({ x: -9999, y: -9999 })
+  const angles     = useRef(ORBIT_DEFS.map((_, i) => (i / ORBIT_DEFS.length) * Math.PI * 2))
+  const [mounted, setMounted]     = useState(false)
+  const [isMobile, setIsMobile]   = useState(false)
+  const [isTablet, setIsTablet]   = useState(false)
+  const [positions, setPositions] = useState<BadgePos[]>(SKILLS.map(() => ({ x: 0, y: 0 })))
 
   useEffect(() => {
-    const update = () => {
+    const check = () => {
       const w = window.innerWidth
-      const mobile = w < 640
-      setIsMobile(mobile)
-      if (mobile) {
-        // Mobile : tête prend 70% de la largeur, max 260px
-        setFaceSize(Math.min(260, Math.max(180, w * 0.65)))
-      } else if (w < 1024) {
-        // Tablet
-        setFaceSize(Math.min(280, w * 0.35))
-      } else {
-        // Desktop
-        setFaceSize(Math.min(320, w * 0.28))
-      }
+      setIsMobile(w < 640)
+      setIsTablet(w >= 640 && w < 1024)
     }
-    update()
+    check()
     setMounted(true)
-    window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
   }, [])
 
-  // Canvas veins
+  // ── Animation canvas + orbites ──
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
+    if (!mounted) return
+    const canvas  = canvasRef.current
+    const section = sectionRef.current
+    if (!canvas || !section) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
-    let tick = 0
-    const resize = () => { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight }
-    resize()
-    window.addEventListener('resize', resize)
-    const mkVeins = (cx: number, cy: number) => [
-      { sx: cx, sy: cy - 80, ex: cx - 60, ey: cy - 160, c: '#9b5de5' },
-      { sx: cx, sy: cy - 80, ex: cx + 60, ey: cy - 160, c: '#9b5de5' },
-      { sx: cx - 20, sy: cy, ex: cx - 80, ey: cy - 40, c: '#00ffcc' },
-      { sx: cx + 20, sy: cy, ex: cx + 80, ey: cy - 40, c: '#00ffcc' },
-      { sx: cx, sy: cy + 20, ex: cx - 30, ey: cy + 100, c: '#ffd93d' },
-      { sx: cx, sy: cy + 20, ex: cx + 30, ey: cy + 100, c: '#ffd93d' },
-      { sx: cx - 60, sy: cy + 20, ex: cx - 120, ey: cy + 80, c: '#00ffcc' },
-      { sx: cx + 60, sy: cy + 20, ex: cx + 120, ey: cy + 80, c: '#00ffcc' },
-    ]
-    const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
-      const cx = canvas.width / 2, cy = canvas.height / 2
-      mkVeins(cx, cy).forEach((v, i) => {
-        const off = Math.sin(tick * 0.02 + i) * 20
-        const g = ctx.createLinearGradient(v.sx, v.sy, v.ex, v.ey)
-        g.addColorStop(0, v.c + '00'); g.addColorStop(0.5, v.c + '80'); g.addColorStop(1, v.c + '00')
-        ctx.beginPath(); ctx.moveTo(v.sx, v.sy)
-        ctx.bezierCurveTo(v.sx + off, v.sy + off / 2, v.ex + off, v.ey - off / 2, v.ex, v.ey)
-        ctx.strokeStyle = g; ctx.lineWidth = 1 + Math.sin(tick * 0.03 + i) * 0.5; ctx.stroke()
-        const p = (Math.sin(tick * 0.03 + i * 0.5) + 1) / 2
-        ctx.beginPath()
-        ctx.arc(v.sx + (v.ex - v.sx) * p, v.sy + (v.ey - v.sy) * p, 2, 0, Math.PI * 2)
-        ctx.fillStyle = v.c; ctx.shadowBlur = 8; ctx.shadowColor = v.c; ctx.fill(); ctx.shadowBlur = 0
-      })
-      tick++; animRef.current = requestAnimationFrame(draw)
-    }
-    draw()
-    return () => { cancelAnimationFrame(animRef.current); window.removeEventListener('resize', resize) }
-  }, [])
 
-  const leftSkills = SKILLS.filter(s => s.side === 'left')
-  const rightSkills = SKILLS.filter(s => s.side === 'right')
+    const resize = () => {
+      canvas.width  = section.offsetWidth
+      canvas.height = section.offsetHeight
+    }
+    resize()
+
+    const ro = new ResizeObserver(resize)
+    ro.observe(section)
+
+    const onMouseMove = (e: MouseEvent) => {
+      const rect = section.getBoundingClientRect()
+      mouse.current = { x: e.clientX - rect.left, y: e.clientY - rect.top }
+    }
+    const onMouseLeave = () => { mouse.current = { x: -9999, y: -9999 } }
+    section.addEventListener('mousemove', onMouseMove)
+    section.addEventListener('mouseleave', onMouseLeave)
+
+    // Mobile: touch
+    const onTouchMove = (e: TouchEvent) => {
+      if (!e.touches[0]) return
+      const rect = section.getBoundingClientRect()
+      mouse.current = { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top }
+    }
+    section.addEventListener('touchmove', onTouchMove, { passive: true })
+
+    const draw = () => {
+      animRef.current = requestAnimationFrame(draw)
+      const W  = canvas.width
+      const H  = canvas.height
+      const cx = W / 2
+      const cy = H / 2
+
+      // Facteur d'échelle responsive
+      const scale = Math.min(W / 1280, H / 800, 1)
+
+      ctx.clearRect(0, 0, W, H)
+
+      // Distance souris au centre
+      const mdx   = mouse.current.x - cx
+      const mdy   = mouse.current.y - cy
+      const mdist = Math.sqrt(mdx * mdx + mdy * mdy)
+      const boost = mdist < 200 ? (1 - mdist / 200) * 0.00010 : 0
+
+      const newPos: BadgePos[] = SKILLS.map(() => ({ x: 0, y: 0 }))
+
+      ORBIT_DEFS.forEach((orbit, oi) => {
+        const rx      = W * orbit.rxFactor * (isMobile ? 0.88 : isTablet ? 0.94 : 1)
+        const ry      = H * orbit.ryFactor * (isMobile ? 0.80 : isTablet ? 0.90 : 1)
+        const tiltRad = (orbit.tilt * Math.PI) / 180
+
+        // Avancer l'angle
+        angles.current[oi] += orbit.speed + boost * Math.sign(orbit.speed)
+
+        // Dessiner l'ellipse d'orbite (pointillée)
+        ctx.save()
+        ctx.translate(cx, cy)
+        ctx.rotate(tiltRad)
+        ctx.beginPath()
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2)
+        ctx.strokeStyle = 'rgba(0,255,204,0.05)'
+        ctx.lineWidth   = 0.7
+        ctx.setLineDash([2, 10])
+        ctx.stroke()
+        ctx.setLineDash([])
+        ctx.restore()
+
+        // Positions des badges sur cette orbite
+        orbit.skillIdxs.forEach((skillIdx, si) => {
+          const angle = angles.current[oi] + (si / orbit.skillIdxs.length) * Math.PI * 2
+          const ex = Math.cos(angle) * rx
+          const ey = Math.sin(angle) * ry
+          const x  = cx + ex * Math.cos(tiltRad) - ey * Math.sin(tiltRad)
+          const y  = cy + ex * Math.sin(tiltRad) + ey * Math.cos(tiltRad)
+          newPos[skillIdx] = { x, y }
+        })
+      })
+
+      // Lignes entre badges adjacents de la même orbite
+      ORBIT_DEFS.forEach((orbit) => {
+        const n = orbit.skillIdxs.length
+        for (let i = 0; i < n; i++) {
+          const a = newPos[orbit.skillIdxs[i]]
+          const b = newPos[orbit.skillIdxs[(i + 1) % n]]
+          if (!a.x || !b.x) continue
+          const dx   = a.x - b.x
+          const dy   = a.y - b.y
+          const dist = Math.sqrt(dx * dx + dy * dy)
+          if (dist < 350) {
+            ctx.beginPath()
+            ctx.moveTo(a.x, a.y)
+            ctx.lineTo(b.x, b.y)
+            ctx.strokeStyle = 'rgba(0,255,204,0.04)'
+            ctx.lineWidth   = 0.5
+            ctx.stroke()
+          }
+        }
+      })
+
+      setPositions([...newPos])
+    }
+
+    draw()
+
+    return () => {
+      cancelAnimationFrame(animRef.current)
+      ro.disconnect()
+      section.removeEventListener('mousemove',  onMouseMove)
+      section.removeEventListener('mouseleave', onMouseLeave)
+      section.removeEventListener('touchmove',  onTouchMove)
+    }
+  }, [mounted, isMobile, isTablet])
+
+  // ── Taille des badges selon mobile/tablet/desktop ──
+  const badgePad  = isMobile ? '3px 7px'  : '4px 11px'
+  const badgeIcon = isMobile ? '7px'       : '8px'
+  const badgeTxt  = isMobile ? '6px'       : '7px'
+
+  // Sur mobile : afficher seulement les 10 premiers badges (orbites les plus lisibles)
+  const visibleSkills = isMobile
+    ? SKILLS.filter((_, i) => ORBIT_DEFS[2].skillIdxs.includes(i) || ORBIT_DEFS[1].skillIdxs.includes(i))
+    : SKILLS
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
+      ref={sectionRef}
+      className="relative min-h-screen overflow-hidden"
       style={{ background: '#0a0a0a', paddingTop: '72px' }}
     >
-      {/* Background glow */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style={{
-          width: 'min(600px,80vw)', height: 'min(600px,80vw)',
-          background: 'radial-gradient(ellipse,rgba(0,255,204,0.05) 0%,rgba(155,93,229,0.03) 40%,transparent 70%)',
-          animation: 'breathe 4s ease-in-out infinite', borderRadius: '50%',
-        }} />
+      {/* Canvas orbites */}
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 pointer-events-none"
+        style={{ zIndex: 1 }}
+      />
+
+      {/* Halo central */}
+      <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 0 }}>
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+          style={{
+            width:  isMobile ? '85vw' : 'min(520px,65vw)',
+            height: isMobile ? '85vw' : 'min(520px,65vw)',
+            background: 'radial-gradient(ellipse, rgba(0,255,204,0.03) 0%, rgba(155,93,229,0.015) 45%, transparent 70%)',
+            borderRadius: '50%',
+            animation: 'breathe 6s ease-in-out infinite',
+          }}
+        />
       </div>
 
-      <canvas ref={canvasRef} className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }} />
+      {/* ── Badges orbitaux (absolute dans la section) ── */}
+      {mounted && SKILLS.map((skill, i) => {
+        const pos = positions[i]
+        if (!pos.x && !pos.y) return null
+        // Sur mobile : masquer l'orbite externe (trop grande)
+        if (isMobile && ORBIT_DEFS[0].skillIdxs.includes(i)) return null
 
-      <div className="relative z-10 flex flex-col items-center text-center w-full max-w-5xl mx-auto px-4 sm:px-8 py-8">
-
-        {/* Title */}
-        <div
-          className={`transition-all duration-1000 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-6'}`}
-          style={{ marginBottom: 'clamp(0.8rem,2vw,1.5rem)' }}
-        >
-          <p style={{ color: '#00ffcc', fontFamily: 'Space Mono,monospace', fontSize: '12px', letterSpacing: '0.45em', textTransform: 'uppercase', marginBottom: '0.65rem' }}>
-            {t.sub}
-          </p>
-          <div className="relative overflow-hidden">
-            <h1 style={{
-              fontFamily: 'Cormorant Garamond,serif', color: '#e8e8f0',
-              fontSize: 'clamp(0.85rem,2.8vw,2.4rem)', letterSpacing: '0.14em',
-              lineHeight: 1.05, fontWeight: 300,
-              textShadow: '0 0 40px rgba(0,255,204,0.1)', whiteSpace: 'nowrap',
-            }}>
-              Tokiniaina
-              <span style={{ color: '#00ffcc40', margin: '0 0.4em', fontSize: '0.55em', verticalAlign: 'middle' }}>·</span>
-              <span style={{ color: '#8888b0', letterSpacing: '0.1em' }}>ANDRIAMANANTSOA</span>
-            </h1>
-            <div style={{ height: 1, marginTop: '0.45rem', background: 'linear-gradient(to right,transparent,#00ffcc35,transparent)' }} />
-          </div>
-          <p style={{ color: '#5a5a7a', fontFamily: 'DM Sans,sans-serif', fontSize: '8px', letterSpacing: '0.28em', textTransform: 'uppercase', marginTop: '0.5rem' }}>{t.tag}</p>
-        </div>
-
-        {/* ═══════════════════════════
-            DESKTOP : badges | tête | badges  (flex row)
-            MOBILE  : tête en haut, badges en grille en bas
-        ═══════════════════════════ */}
-
-        {!isMobile ? (
-          /* ── DESKTOP / TABLET ── */
+        return (
           <div
-            className={`transition-all duration-1000 delay-300 ${mounted ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
+            key={skill.id}
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 'clamp(8px, 1.5vw, 24px)',
-              width: '100%',
-              marginBottom: 'clamp(0.5rem,2vw,1.5rem)',
+              position:   'absolute',   // ← absolute, pas fixed → cursor custom OK
+              left:        pos.x,
+              top:         pos.y,
+              transform:  'translate(-50%, -50%)',
+              zIndex:      5,
+              pointerEvents: 'none',
+              opacity:     mounted ? 1 : 0,
+              transition: 'opacity 1s ease',
+              willChange: 'left, top',
             }}
           >
-            {/* Colonne gauche */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(10px,1.8vw,20px)', alignItems: 'flex-end', flexShrink: 0 }}>
-              {leftSkills.map((skill, i) => (
-                <div key={skill.id} style={{ opacity: mounted ? 1 : 0, transition: `opacity 0.7s ease ${500 + i * 150}ms` }}>
-                  <SkillBadge skill={skill} i={i} dir="left" />
-                </div>
-              ))}
-            </div>
-
-            {/* Tête 3D */}
-            <div style={{ width: faceSize, height: faceSize, flexShrink: 0, zIndex: 5 }}>
-              {mounted && <Face3D size={faceSize} />}
-            </div>
-
-            {/* Colonne droite */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(10px,1.8vw,20px)', alignItems: 'flex-start', flexShrink: 0 }}>
-              {rightSkills.map((skill, i) => (
-                <div key={skill.id} style={{ opacity: mounted ? 1 : 0, transition: `opacity 0.7s ease ${500 + i * 150}ms` }}>
-                  <SkillBadge skill={skill} i={i} dir="right" />
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          /* ── MOBILE ── */
-          <div
-            className={`transition-all duration-1000 delay-300 ${mounted ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}
-            style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24, marginBottom: '1.5rem' }}
-          >
-            {/* Tête 3D en premier */}
-            <div style={{ width: faceSize, height: faceSize, flexShrink: 0, zIndex: 5 }}>
-              {mounted && <Face3D size={faceSize} />}
-            </div>
-
-            {/* Badges en grille 2 colonnes */}
             <div style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '8px 12px',
-              width: '100%',
-              maxWidth: 360,
+              background:    'rgba(4,4,12,0.82)',
+              border:        `1px solid ${skill.color}25`,
+              padding:        badgePad,
+              backdropFilter: 'blur(12px)',
+              display:       'flex',
+              alignItems:    'center',
+              gap:            5,
+              whiteSpace:    'nowrap',
+              boxShadow:     `0 0 10px ${skill.color}08`,
             }}>
-              {SKILLS.map((skill, i) => (
-                <div
-                  key={skill.id}
-                  style={{
-                    opacity: mounted ? 1 : 0,
-                    transition: `opacity 0.6s ease ${400 + i * 100}ms`,
-                    background: 'rgba(4,4,10,0.88)',
-                    border: `1px solid ${skill.color}40`,
-                    padding: '6px 10px',
-                    backdropFilter: 'blur(10px)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                  }}
-                >
-                  <span style={{ color: skill.color, fontFamily: 'Space Mono,monospace', fontSize: '9px', fontWeight: 700 }}>{skill.icon}</span>
-                  <span style={{ color: '#c8c8e0', fontFamily: 'Space Mono,monospace', fontSize: '7px', letterSpacing: '0.08em', textTransform: 'uppercase' }}>{skill.label}</span>
-                </div>
-              ))}
+              <span style={{ color: skill.color, fontFamily: 'Space Mono,monospace', fontSize: badgeIcon, fontWeight: 700, lineHeight: 1 }}>
+                {skill.icon}
+              </span>
+              <span style={{ color: '#5a5a7a', fontFamily: 'Space Mono,monospace', fontSize: badgeTxt, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                {skill.label}
+              </span>
             </div>
           </div>
-        )}
+        )
+      })}
+
+      {/* ── Texte central ── */}
+      <div
+        className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none"
+        style={{ zIndex: 10 }}
+      >
+        <div className={`flex flex-col items-center text-center transition-all duration-1000 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`}
+          style={{ padding: '0 20px' }}>
+
+          {/* Sub-label */}
+          <p style={{
+            color:          '#00ffcc',
+            fontFamily:     'Space Mono,monospace',
+            fontSize:        isMobile ? '8px' : '10px',
+            letterSpacing:  '0.5em',
+            textTransform:  'uppercase',
+            marginBottom:   '1rem',
+            opacity:         0.7,
+            background:     'rgba(0,0,0,0.6)',
+            padding:        '3px 12px',
+          }}>{t.sub}</p>
+
+          {/* Prénom */}
+          <div style={{ position: 'relative', marginBottom: '0.3rem' }}>
+            <div style={{
+              position:   'absolute', inset: '-28px -50px',
+              background: 'radial-gradient(ellipse, rgba(0,0,0,0.95) 35%, transparent 72%)',
+              pointerEvents: 'none',
+            }} />
+            <h1 style={{
+              position:    'relative',
+              fontFamily:  'Cormorant Garamond,serif',
+              color:       '#e8e8f0',
+              fontSize:     isMobile ? 'clamp(2rem,10vw,2.8rem)' : 'clamp(2.5rem,5.5vw,5rem)',
+              letterSpacing:'0.12em',
+              lineHeight:   1,
+              fontWeight:   300,
+              textShadow:  '0 0 80px rgba(0,255,204,0.07)',
+            }}>
+              Tokiniaina
+            </h1>
+          </div>
+
+          {/* Nom de famille */}
+          <div style={{ position: 'relative', marginBottom: '1.5rem' }}>
+            <div style={{
+              position:   'absolute', inset: '-18px -35px',
+              background: 'radial-gradient(ellipse, rgba(0,0,0,0.90) 38%, transparent 72%)',
+              pointerEvents: 'none',
+            }} />
+            <h2 style={{
+              position:    'relative',
+              fontFamily:  'Cormorant Garamond,serif',
+              color:       '#2e2e4a',
+              fontSize:     isMobile ? 'clamp(0.65rem,3.5vw,1rem)' : 'clamp(0.85rem,2.2vw,1.9rem)',
+              letterSpacing:'0.28em',
+              fontWeight:   300,
+            }}>
+              ANDRIAMANANTSOA
+            </h2>
+          </div>
+
+          {/* Ligne */}
+          <div style={{
+            width:      isMobile ? 60 : 'clamp(60px,10vw,120px)',
+            height:      1,
+            background: 'linear-gradient(to right, transparent, rgba(0,255,204,0.28), transparent)',
+            marginBottom:'0.9rem',
+          }} />
+
+          {/* Tag */}
+          <p style={{
+            background:   'rgba(0,0,0,0.72)',
+            color:        '#1e1e3a',
+            fontFamily:   'DM Sans,sans-serif',
+            fontSize:      isMobile ? '7px' : '8px',
+            letterSpacing:'0.3em',
+            textTransform:'uppercase',
+            padding:      '3px 14px',
+          }}>{t.tag}</p>
+
+          {/* Badge disponibilité — remote */}
+          <div style={{
+            marginTop:  '1.4rem',
+            display:    'flex', alignItems: 'center', gap: 7,
+            background: 'rgba(0,0,0,0.7)',
+            border:     '1px solid rgba(0,255,204,0.12)',
+            padding:    '5px 14px',
+          }}>
+            <span style={{
+              display: 'block', width: 5, height: 5, borderRadius: '50%',
+              background: '#00ffcc',
+              boxShadow:  '0 0 6px #00ffcc',
+              animation:  'pulse 2s ease-in-out infinite',
+            }} />
+            <span style={{
+              fontFamily:   'Space Mono,monospace',
+              color:        '#3a5a4a',
+              fontSize:     isMobile ? '6px' : '7px',
+              letterSpacing:'0.15em',
+              textTransform:'uppercase',
+            }}>
+              {lang === 'fr' ? 'Disponible · Remote' : 'Available · Remote'}
+            </span>
+          </div>
+        </div>
 
         {/* Scroll indicator */}
-        <div className={`flex flex-col items-center gap-2 transition-all duration-1000 delay-700 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
-          <p style={{ color: '#5a5a7a', fontFamily: 'Space Mono,monospace', fontSize: '7px', letterSpacing: '0.35em', textTransform: 'uppercase' }}>{t.explore}</p>
-          <div className="w-px h-9 relative overflow-hidden" style={{ background: '#5a5a7a18' }}>
-            <div className="absolute top-0 w-full" style={{ background: 'linear-gradient(to bottom,transparent,#00ffcc,transparent)', height: '50%', animation: 'vein-flow 1.5s linear infinite' }} />
+        <div className={`absolute bottom-8 flex flex-col items-center gap-2 transition-all duration-1000 delay-700 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
+          <p style={{
+            background:   'rgba(0,0,0,0.6)',
+            color:        '#1a1a32',
+            fontFamily:   'Space Mono,monospace',
+            fontSize:     '7px', letterSpacing:'0.4em', textTransform:'uppercase',
+            padding:      '2px 8px',
+          }}>{t.explore}</p>
+          <div className="w-px h-8 relative overflow-hidden" style={{ background: 'rgba(0,255,204,0.05)' }}>
+            <div className="absolute top-0 w-full" style={{
+              background: 'linear-gradient(to bottom, transparent, rgba(0,255,204,0.55), transparent)',
+              height:     '50%',
+              animation:  'vein-flow 2s linear infinite',
+            }} />
           </div>
         </div>
       </div>
