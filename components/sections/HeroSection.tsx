@@ -26,9 +26,7 @@ const SKILLS = [
   { id: 'python',   label: 'Python',         icon: '🐍', color: '#facc15' },
 ]
 
-// Ligne 1 : skills pairs — défile vers la gauche
 const ROW1 = SKILLS.filter((_, i) => i % 2 === 0)
-// Ligne 2 : skills impairs — défile vers la droite
 const ROW2 = SKILLS.filter((_, i) => i % 2 !== 0)
 
 const ORBIT_DEFS = [
@@ -40,42 +38,37 @@ const ORBIT_DEFS = [
 
 interface BadgePos { x: number; y: number }
 
-// ── Composant badge ticker ──
 function TickerBadge({ skill }: { skill: typeof SKILLS[0] }) {
   return (
     <div style={{
-      display: 'inline-flex', alignItems: 'center', gap: 5,
+      display: 'inline-flex', alignItems: 'center', gap: 6,
       background: 'rgba(4,4,12,0.85)',
-      border: `1px solid ${skill.color}25`,
-      padding: '5px 12px',
+      border: `1px solid ${skill.color}28`,
+      padding: '6px 14px',
       backdropFilter: 'blur(12px)',
       whiteSpace: 'nowrap',
       flexShrink: 0,
       marginRight: 10,
     }}>
-      <span style={{ color: skill.color, fontFamily: 'Space Mono,monospace', fontSize: '9px', fontWeight: 700 }}>
+      <span style={{ color: skill.color, fontFamily: 'Space Mono,monospace', fontSize: '10px', fontWeight: 700 }}>
         {skill.icon}
       </span>
-      <span style={{ color: '#5a5a7a', fontFamily: 'Space Mono,monospace', fontSize: '7px', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+      <span style={{ color: '#5a5a7a', fontFamily: 'Space Mono,monospace', fontSize: '8px', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
         {skill.label}
       </span>
     </div>
   )
 }
 
-// ── Ligne de ticker ──
 function TickerRow({ skills, direction }: { skills: typeof SKILLS; direction: 'left' | 'right' }) {
-  // On duplique 3x pour un scroll infini fluide
-  const repeated = [...skills, ...skills, ...skills]
-  const animName = direction === 'left' ? 'ticker-left' : 'ticker-right'
-  const duration = direction === 'left' ? '22s' : '28s'
-
+  const repeated  = [...skills, ...skills, ...skills]
+  const animName  = direction === 'left' ? 'ticker-left' : 'ticker-right'
+  const duration  = direction === 'left' ? '22s' : '28s'
   return (
     <div style={{
-      overflow: 'hidden',
-      width: '100%',
-      maskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
-      WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+      overflow: 'hidden', width: '100%',
+      maskImage: 'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)',
+      WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%)',
     }}>
       <div style={{
         display: 'inline-flex',
@@ -119,10 +112,7 @@ export default function HeroSection() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    const resize = () => {
-      canvas.width  = section.offsetWidth
-      canvas.height = section.offsetHeight
-    }
+    const resize = () => { canvas.width = section.offsetWidth; canvas.height = section.offsetHeight }
     resize()
     const ro = new ResizeObserver(resize)
     ro.observe(section)
@@ -137,40 +127,29 @@ export default function HeroSection() {
 
     const draw = () => {
       animRef.current = requestAnimationFrame(draw)
-      const W = canvas.width, H = canvas.height
-      const cx = W / 2, cy = H / 2
+      const W = canvas.width, H = canvas.height, cx = W/2, cy = H/2
       ctx.clearRect(0, 0, W, H)
 
-      const mdx   = mouse.current.x - cx
-      const mdy   = mouse.current.y - cy
-      const mdist = Math.sqrt(mdx*mdx + mdy*mdy)
+      const mdist = Math.sqrt((mouse.current.x-cx)**2 + (mouse.current.y-cy)**2)
       const boost = mdist < 200 ? (1 - mdist/200) * 0.00010 : 0
-
       const newPos: BadgePos[] = SKILLS.map(() => ({ x: 0, y: 0 }))
 
       ORBIT_DEFS.forEach((orbit, oi) => {
-        const rx = W * orbit.rxFactor, ry = H * orbit.ryFactor
+        const rx = W*orbit.rxFactor, ry = H*orbit.ryFactor
         const tiltRad = (orbit.tilt * Math.PI) / 180
         angles.current[oi] += orbit.speed + boost * Math.sign(orbit.speed)
 
-        ctx.save()
-        ctx.translate(cx, cy)
-        ctx.rotate(tiltRad)
-        ctx.beginPath()
-        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2)
-        ctx.strokeStyle = 'rgba(0,255,204,0.05)'
-        ctx.lineWidth = 0.7
-        ctx.setLineDash([2, 10])
-        ctx.stroke()
-        ctx.setLineDash([])
-        ctx.restore()
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(tiltRad)
+        ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI*2)
+        ctx.strokeStyle = 'rgba(0,255,204,0.05)'; ctx.lineWidth = 0.7
+        ctx.setLineDash([2, 10]); ctx.stroke(); ctx.setLineDash([]); ctx.restore()
 
         orbit.skillIdxs.forEach((skillIdx, si) => {
           const angle = angles.current[oi] + (si / orbit.skillIdxs.length) * Math.PI * 2
-          const ex = Math.cos(angle) * rx, ey = Math.sin(angle) * ry
+          const ex = Math.cos(angle)*rx, ey = Math.sin(angle)*ry
           newPos[skillIdx] = {
-            x: cx + ex * Math.cos(tiltRad) - ey * Math.sin(tiltRad),
-            y: cy + ex * Math.sin(tiltRad) + ey * Math.cos(tiltRad),
+            x: cx + ex*Math.cos(tiltRad) - ey*Math.sin(tiltRad),
+            y: cy + ex*Math.sin(tiltRad) + ey*Math.cos(tiltRad),
           }
         })
       })
@@ -178,128 +157,146 @@ export default function HeroSection() {
       ORBIT_DEFS.forEach((orbit) => {
         const n = orbit.skillIdxs.length
         for (let i = 0; i < n; i++) {
-          const a = newPos[orbit.skillIdxs[i]]
-          const b = newPos[orbit.skillIdxs[(i+1) % n]]
+          const a = newPos[orbit.skillIdxs[i]], b = newPos[orbit.skillIdxs[(i+1)%n]]
           if (!a.x || !b.x) continue
-          const dx = a.x-b.x, dy = a.y-b.y
-          if (Math.sqrt(dx*dx+dy*dy) < 350) {
-            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y)
-            ctx.strokeStyle = 'rgba(0,255,204,0.04)'; ctx.lineWidth = 0.5; ctx.stroke()
+          const d = Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2)
+          if (d < 350) {
+            ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y)
+            ctx.strokeStyle='rgba(0,255,204,0.04)'; ctx.lineWidth=0.5; ctx.stroke()
           }
         }
       })
-
       setPositions([...newPos])
     }
     draw()
 
     return () => {
-      cancelAnimationFrame(animRef.current)
-      ro.disconnect()
-      section.removeEventListener('mousemove',  onMouseMove)
+      cancelAnimationFrame(animRef.current); ro.disconnect()
+      section.removeEventListener('mousemove', onMouseMove)
       section.removeEventListener('mouseleave', onMouseLeave)
     }
   }, [mounted, isMobile])
 
   // ══════════════════════════════════
-  // MOBILE — ticker
+  // MOBILE
   // ══════════════════════════════════
   if (mounted && isMobile) {
     return (
       <section
         id="hero"
         ref={sectionRef}
-        className="relative min-h-screen flex flex-col overflow-hidden"
-        style={{ background: '#0a0a0a', paddingTop: '72px' }}
+        style={{
+          background: '#0a0a0a',
+          height: '100svh',
+          paddingTop: '64px', paddingBottom: '12px',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          overflow: 'hidden',
+          position: 'relative',
+          
+        }}
       >
-        {/* Inject keyframes */}
         <style>{`
-          @keyframes ticker-left  { from { transform: translateX(0) } to { transform: translateX(-33.333%) } }
-          @keyframes ticker-right { from { transform: translateX(-33.333%) } to { transform: translateX(0) } }
+          @keyframes ticker-left  { from { transform:translateX(0) }         to { transform:translateX(-33.333%) } }
+          @keyframes ticker-right { from { transform:translateX(-33.333%) }  to { transform:translateX(0) } }
         `}</style>
 
         {/* Halo */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style={{
-            width: '90vw', height: '90vw',
-            background: 'radial-gradient(ellipse, rgba(0,255,204,0.04) 0%, transparent 70%)',
-            borderRadius: '50%', animation: 'breathe 6s ease-in-out infinite',
+        <div style={{ position:'absolute', inset:0, pointerEvents:'none' }}>
+          <div style={{
+            position:'absolute', top:'50%', left:'50%', transform:'translate(-50%,-50%)',
+            width:'85vw', height:'85vw', borderRadius:'50%',
+            background:'radial-gradient(ellipse, rgba(0,255,204,0.04) 0%, transparent 70%)',
+            animation:'breathe 6s ease-in-out infinite',
           }} />
         </div>
 
-        {/* Contenu centré verticalement */}
-        <div className="relative z-10 flex flex-col items-center justify-center flex-1 w-full" style={{ gap: 32, padding: '20px 0' }}>
-
-          {/* ── Ticker ligne 1 (→ gauche) ── */}
+        {/* ── Ticker haut ── */}
+        <div style={{ width:'100%', marginBottom: 0 }}>
           <TickerRow skills={ROW1} direction="left" />
+        </div>
 
-          {/* ── Texte central ── */}
-          <div className="flex flex-col items-center text-center px-6" style={{ gap: 0 }}>
-            <p style={{
-              color: '#00ffcc', fontFamily: 'Space Mono,monospace',
-              fontSize: '8px', letterSpacing: '0.45em', textTransform: 'uppercase',
-              marginBottom: '0.9rem', opacity: 0.7,
-            }}>{t.sub}</p>
+        {/* ── Texte central ── */}
+        <div style={{
+          display:'flex', flexDirection:'column', alignItems:'center',
+          textAlign:'center', padding:'0', width:'100%', maxWidth:'100vw', 
+          flex: '0 0 auto',
+        }}>
+          {/* Sub-label */}
+          <p style={{
+            color:'#00ffcc', fontFamily:'Space Mono,monospace',
+            fontSize:'9px', letterSpacing:'0.45em', textTransform:'uppercase',
+            marginBottom:'1rem', opacity:0.7,
+          }}>{t.sub}</p>
 
-            <h1 style={{
-              fontFamily: 'Cormorant Garamond,serif', color: '#e8e8f0',
-              fontSize: 'clamp(2.4rem, 12vw, 3.2rem)',
-              letterSpacing: '0.1em', lineHeight: 1, fontWeight: 300,
-              textShadow: '0 0 40px rgba(0,255,204,0.08)',
-            }}>Tokiniaina</h1>
+          {/* Prénom — GRAND */}
+          <h1 style={{
+            fontFamily:'Cormorant Garamond,serif', color:'#e8e8f0',
+            fontSize:'clamp(3rem, 14vw, 4rem)',
+            letterSpacing:'0.08em', lineHeight:1, fontWeight:300,
+            textShadow:'0 0 40px rgba(0,255,204,0.08)',
+            marginBottom: 6,
+          }}>Tokiniaina</h1>
 
-            <h2 style={{
-              fontFamily: 'Cormorant Garamond,serif', color: '#2e2e4a',
-              fontSize: 'clamp(0.58rem, 3.2vw, 0.8rem)',
-              letterSpacing: '0.22em', fontWeight: 300, marginTop: 6,
-            }}>ANDRIAMANANTSOA</h2>
+          {/* Nom de famille */}
+          <h2 style={{
+            fontFamily:'Cormorant Garamond,serif', color:'#2e2e4a',
+            fontSize:'clamp(0.65rem, 3.8vw, 0.95rem)',
+            letterSpacing:'0.22em', fontWeight:300,
+            marginBottom: 14,
+          }}>ANDRIAMANANTSOA</h2>
 
-            {/* Séparateur */}
-            <div style={{
-              width: 55, height: 1, margin: '14px auto',
-              background: 'linear-gradient(to right, transparent, rgba(0,255,204,0.3), transparent)',
+          {/* Séparateur */}
+          <div style={{
+            width:55, height:1, margin:'0 auto 12px',
+            background:'linear-gradient(to right,transparent,rgba(0,255,204,0.3),transparent)',
+          }} />
+
+          {/* Tag */}
+          <p style={{
+            color:'#1a1a32', fontFamily:'DM Sans,sans-serif',
+            fontSize:'7px', letterSpacing:'0.3em', textTransform:'uppercase',
+            marginBottom:16,
+          }}>{t.tag}</p>
+
+          {/* Badge remote */}
+          <div style={{
+            display:'inline-flex', alignItems:'center', gap:8,
+            border:'1px solid rgba(0,255,204,0.14)',
+            background:'rgba(0,0,0,0.65)', padding:'7px 18px',
+          }}>
+            <span style={{
+              display:'block', width:6, height:6, borderRadius:'50%',
+              background:'#00ffcc', boxShadow:'0 0 8px #00ffcc',
+              animation:'pulse 2s ease-in-out infinite',
             }} />
-
-            <p style={{
-              color: '#1a1a32', fontFamily: 'DM Sans,sans-serif',
-              fontSize: '7px', letterSpacing: '0.3em', textTransform: 'uppercase',
-              marginBottom: 14,
-            }}>{t.tag}</p>
-
-            {/* Badge remote */}
-            <div style={{
-              display: 'inline-flex', alignItems: 'center', gap: 7,
-              border: '1px solid rgba(0,255,204,0.14)',
-              background: 'rgba(0,0,0,0.65)', padding: '6px 16px',
+            <span style={{
+              fontFamily:'Space Mono,monospace', color:'#3a5a4a',
+              fontSize:'7px', letterSpacing:'0.15em', textTransform:'uppercase',
             }}>
-              <span style={{
-                display: 'block', width: 5, height: 5, borderRadius: '50%',
-                background: '#00ffcc', boxShadow: '0 0 6px #00ffcc',
-                animation: 'pulse 2s ease-in-out infinite',
-              }} />
-              <span style={{
-                fontFamily: 'Space Mono,monospace', color: '#3a5a4a',
-                fontSize: '6px', letterSpacing: '0.15em', textTransform: 'uppercase',
-              }}>
-                {lang === 'fr' ? 'Disponible · Remote' : 'Available · Remote'}
-              </span>
-            </div>
+              {lang === 'fr' ? 'Disponible · Remote' : 'Available · Remote'}
+            </span>
           </div>
+        </div>
 
-          {/* ── Ticker ligne 2 (→ droite) ── */}
+        {/* ── Ticker bas ── */}
+        <div style={{ width:'100%', marginTop: 0 }}>
           <TickerRow skills={ROW2} direction="right" />
+        </div>
 
-          {/* Scroll */}
-          <div className="flex flex-col items-center gap-2">
-            <p style={{ color: '#1a1a32', fontFamily: 'Space Mono,monospace', fontSize: '6px', letterSpacing: '0.4em', textTransform: 'uppercase' }}>
-              {t.explore}
-            </p>
-            <div className="w-px h-6 relative overflow-hidden" style={{ background: 'rgba(0,255,204,0.05)' }}>
-              <div className="absolute top-0 w-full" style={{
-                background: 'linear-gradient(to bottom, transparent, rgba(0,255,204,0.55), transparent)',
-                height: '50%', animation: 'vein-flow 2s linear infinite',
-              }} />
-            </div>
+        {/* Scroll */}
+        <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:6, marginTop:20 }}>
+          <p style={{ color:'#1a1a32', fontFamily:'Space Mono,monospace', fontSize:'6px', letterSpacing:'0.4em', textTransform:'uppercase' }}>
+            {t.explore}
+          </p>
+          <div style={{ width:1, height:24, position:'relative', overflow:'hidden', background:'rgba(0,255,204,0.05)' }}>
+            <div style={{
+              position:'absolute', top:0, width:'100%', height:'50%',
+              background:'linear-gradient(to bottom,transparent,rgba(0,255,204,0.55),transparent)',
+              animation:'vein-flow 2s linear infinite',
+            }} />
           </div>
         </div>
       </section>
@@ -316,13 +313,13 @@ export default function HeroSection() {
       className="relative min-h-screen overflow-hidden"
       style={{ background: '#0a0a0a', paddingTop: '72px' }}
     >
-      <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none" style={{ zIndex: 1 }} />
+      <canvas ref={canvasRef} className="absolute inset-0 pointer-events-none" style={{ zIndex:1 }} />
 
-      <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 0 }}>
+      <div className="absolute inset-0 pointer-events-none" style={{ zIndex:0 }}>
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" style={{
-          width: 'min(520px,65vw)', height: 'min(520px,65vw)',
-          background: 'radial-gradient(ellipse, rgba(0,255,204,0.03) 0%, rgba(155,93,229,0.015) 45%, transparent 70%)',
-          borderRadius: '50%', animation: 'breathe 6s ease-in-out infinite',
+          width:'min(520px,65vw)', height:'min(520px,65vw)',
+          background:'radial-gradient(ellipse,rgba(0,255,204,0.03) 0%,rgba(155,93,229,0.015) 45%,transparent 70%)',
+          borderRadius:'50%', animation:'breathe 6s ease-in-out infinite',
         }} />
       </div>
 
@@ -332,74 +329,74 @@ export default function HeroSection() {
         const skill = SKILLS[i]
         return (
           <div key={skill.id} style={{
-            position: 'absolute', left: pos.x, top: pos.y,
-            transform: 'translate(-50%, -50%)',
-            zIndex: 5, pointerEvents: 'none',
-            opacity: mounted ? 1 : 0, transition: 'opacity 1s ease',
-            willChange: 'left, top',
+            position:'absolute', left:pos.x, top:pos.y,
+            transform:'translate(-50%,-50%)',
+            zIndex:5, pointerEvents:'none',
+            opacity: mounted ? 1 : 0, transition:'opacity 1s ease',
+            willChange:'left,top',
           }}>
             <div style={{
-              background: 'rgba(4,4,12,0.82)', border: `1px solid ${skill.color}25`,
-              padding: '4px 11px', backdropFilter: 'blur(12px)',
-              display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap',
-              boxShadow: `0 0 10px ${skill.color}08`,
+              background:'rgba(4,4,12,0.82)', border:`1px solid ${skill.color}25`,
+              padding:'4px 11px', backdropFilter:'blur(12px)',
+              display:'flex', alignItems:'center', gap:5, whiteSpace:'nowrap',
+              boxShadow:`0 0 10px ${skill.color}08`,
             }}>
-              <span style={{ color: skill.color, fontFamily: 'Space Mono,monospace', fontSize: '8px', fontWeight: 700, lineHeight: 1 }}>{skill.icon}</span>
-              <span style={{ color: '#5a5a7a', fontFamily: 'Space Mono,monospace', fontSize: '7px', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{skill.label}</span>
+              <span style={{ color:skill.color, fontFamily:'Space Mono,monospace', fontSize:'8px', fontWeight:700, lineHeight:1 }}>{skill.icon}</span>
+              <span style={{ color:'#5a5a7a', fontFamily:'Space Mono,monospace', fontSize:'7px', letterSpacing:'0.1em', textTransform:'uppercase' }}>{skill.label}</span>
             </div>
           </div>
         )
       })}
 
       {/* Texte central */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none" style={{ zIndex: 10 }}>
-        <div className={`flex flex-col items-center text-center transition-all duration-1000 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}`} style={{ padding: '0 20px' }}>
+      <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none" style={{ zIndex:10 }}>
+        <div className={`flex flex-col items-center text-center transition-all duration-1000 ${mounted?'opacity-100 translate-y-0':'opacity-0 translate-y-5'}`} style={{ padding:'0 20px' }}>
 
           <p style={{
-            color: '#00ffcc', fontFamily: 'Space Mono,monospace', fontSize: '10px',
-            letterSpacing: '0.5em', textTransform: 'uppercase', marginBottom: '1rem', opacity: 0.7,
-            background: 'rgba(0,0,0,0.6)', padding: '3px 12px',
+            color:'#00ffcc', fontFamily:'Space Mono,monospace', fontSize:'10px',
+            letterSpacing:'0.5em', textTransform:'uppercase', marginBottom:'1rem', opacity:0.7,
+            background:'rgba(0,0,0,0.6)', padding:'3px 12px',
           }}>{t.sub}</p>
 
-          <div style={{ position: 'relative', marginBottom: '0.3rem' }}>
-            <div style={{ position: 'absolute', inset: '-28px -50px', background: 'radial-gradient(ellipse, rgba(0,0,0,0.95) 35%, transparent 72%)', pointerEvents: 'none' }} />
+          <div style={{ position:'relative', marginBottom:'0.3rem' }}>
+            <div style={{ position:'absolute', inset:'-28px -50px', background:'radial-gradient(ellipse,rgba(0,0,0,0.95) 35%,transparent 72%)', pointerEvents:'none' }} />
             <h1 style={{
-              position: 'relative', fontFamily: 'Cormorant Garamond,serif', color: '#e8e8f0',
-              fontSize: 'clamp(2.5rem,5.5vw,5rem)', letterSpacing: '0.12em', lineHeight: 1, fontWeight: 300,
-              textShadow: '0 0 80px rgba(0,255,204,0.07)',
+              position:'relative', fontFamily:'Cormorant Garamond,serif', color:'#e8e8f0',
+              fontSize:'clamp(2.5rem,5.5vw,5rem)', letterSpacing:'0.12em', lineHeight:1, fontWeight:300,
+              textShadow:'0 0 80px rgba(0,255,204,0.07)',
             }}>Tokiniaina</h1>
           </div>
 
-          <div style={{ position: 'relative', marginBottom: '1.5rem' }}>
-            <div style={{ position: 'absolute', inset: '-18px -35px', background: 'radial-gradient(ellipse, rgba(0,0,0,0.90) 38%, transparent 72%)', pointerEvents: 'none' }} />
+          <div style={{ position:'relative', marginBottom:'1.5rem' }}>
+            <div style={{ position:'absolute', inset:'-18px -35px', background:'radial-gradient(ellipse,rgba(0,0,0,0.90) 38%,transparent 72%)', pointerEvents:'none' }} />
             <h2 style={{
-              position: 'relative', fontFamily: 'Cormorant Garamond,serif', color: '#2e2e4a',
-              fontSize: 'clamp(0.85rem,2.2vw,1.9rem)', letterSpacing: '0.28em', fontWeight: 300,
+              position:'relative', fontFamily:'Cormorant Garamond,serif', color:'#2e2e4a',
+              fontSize:'clamp(0.85rem,2.2vw,1.9rem)', letterSpacing:'0.28em', fontWeight:300,
             }}>ANDRIAMANANTSOA</h2>
           </div>
 
-          <div style={{ width: 'clamp(60px,10vw,120px)', height: 1, background: 'linear-gradient(to right, transparent, rgba(0,255,204,0.28), transparent)', marginBottom: '0.9rem' }} />
+          <div style={{ width:'clamp(60px,10vw,120px)', height:1, background:'linear-gradient(to right,transparent,rgba(0,255,204,0.28),transparent)', marginBottom:'0.9rem' }} />
 
           <p style={{
-            background: 'rgba(0,0,0,0.72)', color: '#1e1e3a', fontFamily: 'DM Sans,sans-serif',
-            fontSize: '8px', letterSpacing: '0.3em', textTransform: 'uppercase', padding: '3px 14px',
+            background:'rgba(0,0,0,0.72)', color:'#1e1e3a', fontFamily:'DM Sans,sans-serif',
+            fontSize:'8px', letterSpacing:'0.3em', textTransform:'uppercase', padding:'3px 14px',
           }}>{t.tag}</p>
 
           <div style={{
-            marginTop: '1.4rem', display: 'flex', alignItems: 'center', gap: 7,
-            background: 'rgba(0,0,0,0.7)', border: '1px solid rgba(0,255,204,0.12)', padding: '5px 14px',
+            marginTop:'1.4rem', display:'flex', alignItems:'center', gap:7,
+            background:'rgba(0,0,0,0.7)', border:'1px solid rgba(0,255,204,0.12)', padding:'5px 14px',
           }}>
-            <span style={{ display: 'block', width: 5, height: 5, borderRadius: '50%', background: '#00ffcc', boxShadow: '0 0 6px #00ffcc', animation: 'pulse 2s ease-in-out infinite' }} />
-            <span style={{ fontFamily: 'Space Mono,monospace', color: '#3a5a4a', fontSize: '7px', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
-              {lang === 'fr' ? 'Disponible · Remote' : 'Available · Remote'}
+            <span style={{ display:'block', width:5, height:5, borderRadius:'50%', background:'#00ffcc', boxShadow:'0 0 6px #00ffcc', animation:'pulse 2s ease-in-out infinite' }} />
+            <span style={{ fontFamily:'Space Mono,monospace', color:'#3a5a4a', fontSize:'7px', letterSpacing:'0.15em', textTransform:'uppercase' }}>
+              {lang==='fr'?'Disponible · Remote':'Available · Remote'}
             </span>
           </div>
         </div>
 
-        <div className={`absolute bottom-8 flex flex-col items-center gap-2 transition-all duration-1000 delay-700 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
-          <p style={{ background: 'rgba(0,0,0,0.6)', color: '#1a1a32', fontFamily: 'Space Mono,monospace', fontSize: '7px', letterSpacing: '0.4em', textTransform: 'uppercase', padding: '2px 8px' }}>{t.explore}</p>
-          <div className="w-px h-8 relative overflow-hidden" style={{ background: 'rgba(0,255,204,0.05)' }}>
-            <div className="absolute top-0 w-full" style={{ background: 'linear-gradient(to bottom, transparent, rgba(0,255,204,0.55), transparent)', height: '50%', animation: 'vein-flow 2s linear infinite' }} />
+        <div className={`absolute bottom-8 flex flex-col items-center gap-2 transition-all duration-1000 delay-700 ${mounted?'opacity-100':'opacity-0'}`}>
+          <p style={{ background:'rgba(0,0,0,0.6)', color:'#1a1a32', fontFamily:'Space Mono,monospace', fontSize:'7px', letterSpacing:'0.4em', textTransform:'uppercase', padding:'2px 8px' }}>{t.explore}</p>
+          <div className="w-px h-8 relative overflow-hidden" style={{ background:'rgba(0,255,204,0.05)' }}>
+            <div className="absolute top-0 w-full" style={{ background:'linear-gradient(to bottom,transparent,rgba(0,255,204,0.55),transparent)', height:'50%', animation:'vein-flow 2s linear infinite' }} />
           </div>
         </div>
       </div>
