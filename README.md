@@ -62,20 +62,20 @@ clickman-portfolio/
 
 ## ✏️ Personnalisation rapide
 
-### 1. Changer les projets
-Dans `components/sections/ProjectsSection.tsx`, modifie le tableau `projects`.
+### 1. Changer les textes et les projets
+Tout le contenu est dans `lib/translations.ts` : projets, expériences, compétences et textes FR / EN.
 
-### 2. Changer les expériences
-Dans `components/sections/ExperienceSection.tsx`, modifie le tableau `experiences`.
+### 2. Changer les arrêts de la caméra
+Dans `components/room/config.ts`, modifie le tableau `STOPS` : position de la caméra et point visé.
 
-### 3. Changer les compétences
-Dans `components/sections/SkillsSection.tsx`, modifie `skillCategories`.
+### 3. Changer la pièce 3D
+Dans `components/room/Room.tsx` : meubles, lumières, écran et téléphone.
 
-### 4. Changer les organes du hero
-Dans `components/sections/HeroSection.tsx`, modifie le tableau `ORGANS`.
+### 4. Changer les panneaux de contenu
+Dans `components/room/panels/` : un fichier par arrêt (hero, projets, parcours, à propos, contact).
 
 ### 5. Ajouter ton CV
-Place ton fichier PDF dans `/public/cv-clickman.pdf`.
+Place tes fichiers dans `public/CV/` : `FR.pdf` et `ENG.pdf`.
 
 ## 🌐 Déploiement
 

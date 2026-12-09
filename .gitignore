@@ -6,7 +6,8 @@ node_modules
 # Next.js build output
 .next
 /out
-/dist
+dist/
+*.tsbuildinfo
 
 # Production build
 /build
