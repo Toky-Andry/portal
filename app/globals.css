@@ -28,36 +28,23 @@ body {
 }
 
 /* ================================================
-   CURSOR CUSTOM — Desktop uniquement
+   STOP SECTIONS — vieux navigateurs
    ================================================ */
-@media (pointer: fine) {
-  /* Desktop avec souris → curseur custom */
-  body {
-    cursor: none;
-  }
-
-  .cursor {
-    position: fixed;
-    width: 10px;
-    height: 10px;
-    background: var(--color-teal);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9999;
-    transition: transform 0.15s ease, background 0.3s ease;
-    mix-blend-mode: screen;
-    box-shadow: 0 0 10px var(--color-teal);
-  }
+.stop-section {
+  height: 100vh;
+  height: 100svh;
 }
 
-@media (pointer: coarse) {
-  /* Mobile/Tablette (touch) → curseur normal */
-  body {
-    cursor: auto;
-  }
-  
-  .cursor {
-    display: none !important;
+.panel-scroll {
+  max-height: 60vh;
+  max-height: 60svh;
+  overflow-y: auto;
+}
+
+@media (min-width: 1024px) {
+  .panel-scroll {
+    max-height: 72vh;
+    max-height: 72svh;
   }
 }
 

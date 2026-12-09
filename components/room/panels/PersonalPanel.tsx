@@ -17,7 +17,7 @@ export default function PersonalPanel({ lang, active }: { lang: Lang; active: bo
 
   return (
     <PanelCard visible={active}>
-      <div className="stop-scroll max-h-[60svh] overflow-y-auto lg:max-h-[72svh]">
+      <div className="stop-scroll panel-scroll">
         <div className="mb-5 flex items-center gap-4">
           <div
             className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full"

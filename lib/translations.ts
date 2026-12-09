@@ -5,8 +5,8 @@ export const T = {
     cv: 'CV',
 
     hero: {
-      sub: 'Développeur Fullstack JS',
-      tag: 'Code. Créativité. Connexion.',
+      sub: 'Développeur Fullstack',
+      tag: 'Automatisation IA',
       explore: 'Explorer',
     },
 
@@ -198,8 +198,8 @@ export const T = {
     cv: 'Resume',
 
     hero: {
-      sub: 'Fullstack JS Developer',
-      tag: 'Code. Creativity. Connection.',
+      sub: 'Fullstack Developer',
+      tag: 'AI Automation',
       explore: 'Explore',
     },
 

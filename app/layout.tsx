@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import './globals.css'
-import CustomCursor from '@/components/ui/CustomCursor'
 import Navbar from '@/components/ui/Navbar'
 
 export const metadata: Metadata = {
@@ -26,7 +25,6 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body>
-        <CustomCursor />
         <Navbar />
         <main>
           {children}

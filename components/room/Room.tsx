@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 
 /* ---------- helpers ---------- */
@@ -156,10 +157,136 @@ function makePosterTexture() {
   return texture
 }
 
+function makeFloorTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 512
+  const g = canvas.getContext('2d')
+  if (!g) return null
+
+  let seed = 11
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+
+  g.fillStyle = '#6b5540'
+  g.fillRect(0, 0, 512, 512)
+
+  const plank = 64
+  for (let i = 0; i < 8; i++) {
+    const y = i * plank
+    const shade = 0.82 + rnd() * 0.36
+    g.fillStyle = `rgb(${Math.round(150 * shade)},${Math.round(124 * shade)},${Math.round(98 * shade)})`
+    g.fillRect(0, y, 512, plank - 2)
+
+    for (let k = 0; k < 16; k++) {
+      g.strokeStyle = `rgba(255,240,220,${0.012 + rnd() * 0.022})`
+      g.lineWidth = 1
+      const yy = y + 6 + rnd() * (plank - 14)
+      g.beginPath()
+      g.moveTo(0, yy)
+      g.bezierCurveTo(170, yy + (rnd() * 8 - 4), 340, yy + (rnd() * 8 - 4), 512, yy + (rnd() * 6 - 3))
+      g.stroke()
+    }
+
+    g.fillStyle = 'rgba(28,20,14,0.75)'
+    g.fillRect(0, y + plank - 2, 512, 2)
+    g.fillRect((i % 2) * 256 + 64, y, 2, plank - 2)
+  }
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+  texture.repeat.set(5, 5)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 4
+  return texture
+}
+
+function makeRugTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 256
+  canvas.height = 256
+  const g = canvas.getContext('2d')
+  if (!g) return null
+
+  g.fillStyle = '#33436a'
+  g.fillRect(0, 0, 256, 256)
+  g.strokeStyle = 'rgba(0,255,204,0.3)'
+  g.lineWidth = 2
+  g.strokeRect(12, 12, 232, 232)
+
+  let seed = 5
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+  for (let i = 0; i < 900; i++) {
+    g.fillStyle = `rgba(190,210,245,${0.03 + rnd() * 0.06})`
+    g.fillRect(rnd() * 256, rnd() * 256, 1.6, 1.6)
+  }
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+function Dust() {
+  const group = useRef<THREE.Points>(null)
+
+  const positions = useMemo(() => {
+    let seed = 3
+    const rnd = () => {
+      seed = (seed * 16807) % 2147483647
+      return seed / 2147483647
+    }
+    const arr = new Float32Array(80 * 3)
+    for (let i = 0; i < 80; i++) {
+      arr[i * 3] = 2.0 + rnd() * 2.8
+      arr[i * 3 + 1] = 0.5 + rnd() * 2.6
+      arr[i * 3 + 2] = -3.8 + rnd() * 4.2
+    }
+    return arr
+  }, [])
+
+  useFrame(state => {
+    if (!group.current) return
+    const t = state.clock.elapsedTime
+    group.current.rotation.y = Math.sin(t * 0.05) * 0.12
+    group.current.position.y = Math.sin(t * 0.22) * 0.06
+  })
+
+  return (
+    <points ref={group}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial size={0.016} color="#c6dcff" transparent opacity={0.35} depthWrite={false} sizeAttenuation />
+    </points>
+  )
+}
+
+function BlinkingCursor() {
+  const material = useRef<THREE.MeshBasicMaterial>(null)
+
+  useFrame(({ clock }) => {
+    if (!material.current) return
+    material.current.opacity = Math.sin(clock.elapsedTime * 3.4) > 0 ? 0.95 : 0
+  })
+
+  return (
+    <mesh position={[0.12, 1.37, -3.05]}>
+      <planeGeometry args={[0.03, 0.06]} />
+      <meshBasicMaterial ref={material} color="#00ffcc" transparent toneMapped={false} />
+    </mesh>
+  )
+}
+
 const WOOD = '#2a2536'
 const WOOD_DARK = '#1b1826'
 const METAL = '#2b3345'
-const WALL = '#0b0d15'
+const WALL = '#10141d'
 
 /* ---------- the room ---------- */
 
@@ -167,14 +294,18 @@ export default function Room() {
   const screenTexture = useMemo(makeScreenTexture, [])
   const phoneTexture = useMemo(makePhoneTexture, [])
   const posterTexture = useMemo(makePosterTexture, [])
+  const floorTexture = useMemo(makeFloorTexture, [])
+  const rugTexture = useMemo(makeRugTexture, [])
 
   useEffect(() => {
     return () => {
       screenTexture?.dispose()
       phoneTexture?.dispose()
       posterTexture?.dispose()
+      floorTexture?.dispose()
+      rugTexture?.dispose()
     }
-  }, [screenTexture, phoneTexture, posterTexture])
+  }, [screenTexture, phoneTexture, posterTexture, floorTexture, rugTexture])
 
   // Books on the two shelves. Seeded so the layout is always the same.
   const books = useMemo(() => {
@@ -211,10 +342,12 @@ export default function Room() {
       {/* ---------- shell ---------- */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[26, 26]} />
-        <meshStandardMaterial color="#0a0c13" roughness={0.9} metalness={0.1} />
+        {floorTexture ? (
+          <meshStandardMaterial map={floorTexture} color="#9aa4be" roughness={0.82} metalness={0.06} />
+        ) : (
+          <meshStandardMaterial color="#0b0e15" roughness={0.92} />
+        )}
       </mesh>
-
-      <gridHelper args={[26, 52, '#12312c', '#0d1a1c']} position={[0, 0.012, 0]} />
 
       {/* back wall */}
       <mesh position={[0, 2.5, -4.2]} receiveShadow>
@@ -225,7 +358,7 @@ export default function Room() {
       {/* left wall */}
       <mesh position={[-5.2, 2.5, -0.2]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
         <planeGeometry args={[8.4, 5]} />
-        <meshStandardMaterial color="#090b12" roughness={1} />
+        <meshStandardMaterial color="#0d1119" roughness={1} />
       </mesh>
 
       {/* window on the back wall */}
@@ -266,9 +399,13 @@ export default function Room() {
       </group>
 
       {/* rug */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.4, 0.02, -1.6]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.4, 0.02, -1.6]} receiveShadow>
         <planeGeometry args={[7.2, 5]} />
-        <meshStandardMaterial color="#0b1120" roughness={1} />
+        {rugTexture ? (
+          <meshStandardMaterial map={rugTexture} color="#d5dcf0" roughness={1} />
+        ) : (
+          <meshStandardMaterial color="#131c2c" roughness={1} />
+        )}
       </mesh>
 
       {/* ---------- desk ---------- */}
@@ -313,6 +450,7 @@ export default function Room() {
             <meshBasicMaterial color="#00ffcc" toneMapped={false} />
           )}
         </mesh>
+        <BlinkingCursor />
       </group>
 
       {/* keyboard + mouse */}
@@ -437,13 +575,72 @@ export default function Room() {
         </group>
       </group>
 
+      {/* ---------- wall clock ---------- */}
+      <group position={[2.5, 3.25, -4.13]}>
+        <mesh>
+          <circleGeometry args={[0.26, 32]} />
+          <meshStandardMaterial color="#0e1420" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, 0, 0.012]}>
+          <ringGeometry args={[0.25, 0.265, 40]} />
+          <meshStandardMaterial color="#3b465e" emissive="#00ffcc" emissiveIntensity={0.12} />
+        </mesh>
+        <mesh position={[0.02, 0.07, 0.015]}>
+          <boxGeometry args={[0.008, 0.15, 0.004]} />
+          <meshStandardMaterial color="#c9d6e0" />
+        </mesh>
+        <mesh position={[0.07, 0.02, 0.016]} rotation={[0, 0, -1.1]}>
+          <boxGeometry args={[0.006, 0.11, 0.004]} />
+          <meshStandardMaterial color="#00ffcc" emissive="#00ffcc" emissiveIntensity={0.4} />
+        </mesh>
+      </group>
+
+      {/* ---------- plant ---------- */}
+      <group position={[-4.3, 0, 1.4]}>
+        <mesh position={[0, 0.22, 0]} castShadow>
+          <cylinderGeometry args={[0.19, 0.15, 0.44, 18]} />
+          <meshStandardMaterial color="#2b2a36" roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 0.46, 0]}>
+          <cylinderGeometry args={[0.17, 0.17, 0.03, 18]} />
+          <meshStandardMaterial color="#12141c" roughness={1} />
+        </mesh>
+        {[
+          [0, 0.78, 0, 0.1, 0.55, 0.3],
+          [0.13, 0.72, 0.08, -0.35, 0.6, 0.4],
+          [-0.12, 0.74, -0.06, 0.45, 0.62, -0.3],
+          [0.04, 0.9, -0.1, 0.1, 0.45, -0.5],
+        ].map(([x, y, z, rx, h, rz], i) => (
+          <mesh key={i} position={[x, y, z]} rotation={[rx, 0, rz]} castShadow>
+            <coneGeometry args={[0.11, h, 6]} />
+            <meshStandardMaterial color={i % 2 ? '#27564a' : '#1f4a41'} roughness={0.7} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* ---------- papers on the desk ---------- */}
+      <group position={[-2.15, 1.0, -3.15]} rotation={[0, 0.22, 0]}>
+        <mesh castShadow>
+          <boxGeometry args={[0.42, 0.01, 0.58]} />
+          <meshStandardMaterial color="#c8cdd8" roughness={0.9} />
+        </mesh>
+        <mesh position={[0.03, 0.012, 0.02]} rotation={[0, -0.12, 0]}>
+          <boxGeometry args={[0.42, 0.01, 0.58]} />
+          <meshStandardMaterial color="#aeb5c4" roughness={0.9} />
+        </mesh>
+        <mesh position={[-0.14, 0.02, 0.16]} rotation={[0, 0.3, 0]}>
+          <boxGeometry args={[0.06, 0.008, 0.06]} />
+          <meshStandardMaterial color="#00b38a" emissive="#00ffcc" emissiveIntensity={0.25} />
+        </mesh>
+      </group>
+
       {/* ---------- lights ---------- */}
-      <ambientLight intensity={0.75} color="#7d8cc2" />
-      <hemisphereLight args={['#2a3c5c', '#05060a', 0.8]} />
+      <ambientLight intensity={0.95} color="#8492c8" />
+      <hemisphereLight args={['#33496e', '#0a0c12', 1]} />
 
       <directionalLight
         position={[4.5, 7, 5]}
-        intensity={1.9}
+        intensity={2.1}
         color="#c3dbff"
         castShadow
         shadow-mapSize={[1024, 1024]}
@@ -454,6 +651,25 @@ export default function Room() {
 
       <pointLight position={[0.7, 1.8, -2.7]} intensity={5} distance={5} color="#00ffcc" />
       <pointLight position={[2.6, 2.2, 1.5]} intensity={2.2} distance={9} color="#9b5de5" />
+
+      {/* soft light from the window, paints the floor */}
+      <spotLight
+        position={[3.4, 2.7, -3.7]}
+        intensity={26}
+        angle={0.72}
+        penumbra={1}
+        decay={1.6}
+        distance={20}
+        color="#a9c8ff"
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-bias={-0.0008}
+      />
+
+      {/* small warm light over the shelf */}
+      <pointLight position={[-4.1, 2.55, -1.1]} intensity={3.4} distance={4.6} color="#ffcf9b" />
+
+      <Dust />
     </group>
   )
 }

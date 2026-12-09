@@ -48,7 +48,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
 
   return (
     <PanelCard visible={active}>
-      <div className="stop-scroll max-h-[60svh] overflow-y-auto lg:max-h-[74svh]">
+      <div className="stop-scroll panel-scroll">
         <StopLabel index={5} text={fr ? 'Sortie' : 'Exit'} />
         <h2 style={{ ...display, fontSize: 'clamp(1.8rem, 4vw, 2.5rem)', marginBottom: '0.5rem' }}>
           {t.h2}

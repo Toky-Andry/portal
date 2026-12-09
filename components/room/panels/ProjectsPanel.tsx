@@ -451,7 +451,7 @@ export default function ProjectsPanel({ lang, active }: { lang: Lang; active: bo
   return (
     <>
       <PanelCard visible={active}>
-        <div className="stop-scroll max-h-[60svh] overflow-y-auto lg:max-h-[70svh]">
+        <div className="stop-scroll panel-scroll">
           <div className="flex items-start justify-between gap-3">
             <div>
               <StopLabel index={2} text={t.label.replace(/^\d+\s*—\s*/, '')} />

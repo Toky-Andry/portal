@@ -16,7 +16,9 @@ export default function RoomPortfolio() {
   const { lang } = useLangStore()
   const [active, setActive] = useState(0)
   const [ready, setReady] = useState(false)
+  const [webgl, setWebgl] = useState(true)
   const readyRef = useRef(false)
+  const progressRef = useRef<HTMLDivElement>(null)
 
   const markReady = useCallback(() => {
     if (readyRef.current) return
@@ -30,19 +32,39 @@ export default function RoomPortfolio() {
     return () => window.clearTimeout(timer)
   }, [markReady])
 
+  // Old PC or old phone without WebGL: keep the content, drop the 3D.
+  useEffect(() => {
+    try {
+      const canvas = document.createElement('canvas')
+      const ok = !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+      setWebgl(ok)
+      if (!ok) markReady()
+    } catch {
+      setWebgl(false)
+      markReady()
+    }
+  }, [markReady])
+
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
 
   useEffect(() => {
     let raf = 0
+    let stepHeight = window.innerHeight || 1
+
+    const measure = () => {
+      const first = document.querySelector<HTMLElement>('[data-stop="0"]')
+      stepHeight = first?.offsetHeight || window.innerHeight || 1
+    }
 
     const update = () => {
       raf = 0
-      const first = document.querySelector<HTMLElement>('[data-stop="0"]')
-      const height = first?.offsetHeight || window.innerHeight || 1
-      const p = Math.max(0, Math.min(STOPS.length - 1, window.scrollY / height))
+      const p = Math.max(0, Math.min(STOPS.length - 1, window.scrollY / stepHeight))
       scrollP.value = p
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${p / (STOPS.length - 1)})`
+      }
       const index = Math.max(0, Math.min(STOPS.length - 1, Math.round(p)))
       setActive(prev => (prev === index ? prev : index))
     }
@@ -51,12 +73,18 @@ export default function RoomPortfolio() {
       if (!raf) raf = window.requestAnimationFrame(update)
     }
 
+    const onResize = () => {
+      measure()
+      onScroll()
+    }
+
+    measure()
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    window.addEventListener('resize', onResize)
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
       if (raf) window.cancelAnimationFrame(raf)
     }
   }, [])
@@ -68,12 +96,33 @@ export default function RoomPortfolio() {
 
   return (
     <div className="relative">
+      {/* scroll progress */}
+      <div
+        ref={progressRef}
+        className="pointer-events-none fixed left-0 top-0 z-[60] h-[2px] w-full origin-left"
+        style={{ background: 'linear-gradient(90deg, #00ffcc, #9b5de5)', transform: 'scaleX(0)' }}
+      />
       {/* fixed 3D layer */}
       <div
         className="fixed inset-0 z-0"
         style={{ background: 'radial-gradient(ellipse at 50% 32%, #0e2030 0%, #05060a 68%)' }}
       >
-        <RoomScene onReady={markReady} />
+        {webgl ? (
+          <RoomScene onReady={markReady} />
+        ) : (
+          <div
+            className="absolute inset-0"
+            style={{ background: 'radial-gradient(ellipse at 50% 30%, #16324a 0%, #080b12 55%, #05060a 100%)' }}
+          >
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(circle at 22% 58%, rgba(0,255,204,0.12), transparent 45%), radial-gradient(circle at 72% 42%, rgba(155,93,229,0.12), transparent 45%)',
+              }}
+            />
+          </div>
+        )}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -102,7 +151,7 @@ export default function RoomPortfolio() {
             key={stop.id}
             id={stop.id}
             data-stop={i}
-            className="relative flex h-[100svh] w-full items-end justify-center px-4 pb-8 pt-24 sm:px-8 lg:items-center lg:pb-20"
+            className="stop-section relative flex w-full items-end justify-center px-4 pb-8 pt-24 sm:px-8 lg:items-center lg:pb-20"
           >
             {i === 0 && (
               <div
@@ -129,6 +178,17 @@ export default function RoomPortfolio() {
             {i === 2 && <span id="skills" className="absolute left-0 top-0" aria-hidden />}
           </section>
         ))}
+      </div>
+
+      {/* stop counter */}
+      <div className="pointer-events-none fixed bottom-5 left-5 z-40 hidden items-center gap-2 md:flex">
+        <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: '0.2em', color: '#00ffcc' }}>
+          {String(active + 1).padStart(2, '0')}
+        </span>
+        <span className="h-px w-6" style={{ background: 'rgba(255,255,255,0.22)' }} />
+        <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: '0.16em', color: '#7f8aa8' }}>
+          {String(STOPS.length).padStart(2, '0')} · {STOPS[active].label[lang === 'fr' ? 0 : 1]}
+        </span>
       </div>
 
       {/* stop navigation */}

@@ -2,6 +2,7 @@
 
 import { T } from '@/lib/translations'
 import type { Lang } from '@/store/useLangStore'
+import { GlobeIcon } from '../icons'
 
 export default function HeroPanel({ lang, active }: { lang: Lang; active: boolean }) {
   const t = T[lang].hero
@@ -84,10 +85,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
           backdropFilter: 'blur(8px)',
         }}
       >
-        <span
-          className="block h-1.5 w-1.5 rounded-full"
-          style={{ background: '#00ffcc', boxShadow: '0 0 8px #00ffcc', animation: 'pulse 2s ease-in-out infinite' }}
-        />
+        <GlobeIcon size={12} className="shrink-0" />
         <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#8fd8c7' }}>
           {fr ? 'Disponible · Remote' : 'Available · Remote'}
         </span>

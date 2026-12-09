@@ -58,7 +58,7 @@ export default function JourneyPanel({ lang, active }: { lang: Lang; active: boo
 
   return (
     <PanelCard visible={active}>
-      <div className="stop-scroll max-h-[60svh] overflow-y-auto lg:max-h-[72svh]">
+      <div className="stop-scroll panel-scroll">
         <StopLabel index={3} text={fr ? 'Parcours' : 'Journey'} />
         <h2 style={{ ...display, fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', marginBottom: '0.9rem' }}>
           {exp.h2}
