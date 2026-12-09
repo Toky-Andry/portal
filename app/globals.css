@@ -21,7 +21,7 @@
 html { scroll-behavior: smooth; }
 
 body {
-  background-color: var(--color-void);
+  background-color: #05060a;
   color: var(--color-text);
   font-family: var(--font-body);
   overflow-x: hidden;
@@ -35,11 +35,7 @@ body {
   body {
     cursor: none;
   }
-  
-  *, *::before, *::after { 
-    cursor: none !important; 
-  }
-  
+
   .cursor {
     position: fixed;
     width: 10px;
@@ -62,6 +58,40 @@ body {
   
   .cursor {
     display: none !important;
+  }
+}
+
+/* project window animations */
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.975); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes shot-in {
+  from { opacity: 0; transform: scale(1.03); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.modal-in { animation: modal-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.shot-in { animation: shot-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* panels: thin scroll area */
+.no-bar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-bar::-webkit-scrollbar { display: none; }
+
+.stop-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.stop-scroll::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -99,6 +129,10 @@ body {
 /* ================================================
    ANIMATIONS
    ================================================ */
+@keyframes vein-flow {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
 @keyframes float {
   0%, 100% { 
     transform: translate(-50%, -50%) translateY(0) scale(1);
