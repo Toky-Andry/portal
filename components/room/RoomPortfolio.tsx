@@ -23,7 +23,6 @@ export default function RoomPortfolio() {
     document.documentElement.lang = lang
   }, [lang])
   const readyRef = useRef(false)
-  const progressRef = useRef<HTMLDivElement>(null)
 
   const markReady = useCallback(() => {
     if (readyRef.current) return
@@ -67,9 +66,6 @@ export default function RoomPortfolio() {
       raf = 0
       const p = Math.max(0, Math.min(STOPS.length - 1, window.scrollY / stepHeight))
       scrollP.value = p
-      if (progressRef.current) {
-        progressRef.current.style.transform = `scaleX(${p / (STOPS.length - 1)})`
-      }
       const index = Math.max(0, Math.min(STOPS.length - 1, Math.round(p)))
       setActive(prev => (prev === index ? prev : index))
     }
@@ -101,12 +97,6 @@ export default function RoomPortfolio() {
 
   return (
     <div className="relative">
-      {/* scroll progress */}
-      <div
-        ref={progressRef}
-        className="pointer-events-none fixed left-0 top-0 z-[60] h-[2px] w-full origin-left"
-        style={{ background: 'linear-gradient(90deg, #00ffcc, #9b5de5)', transform: 'scaleX(0)' }}
-      />
       {/* fixed 3D layer */}
       <div
         className="fixed inset-0 z-0"

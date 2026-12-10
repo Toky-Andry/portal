@@ -188,6 +188,8 @@ export const T = {
       sending: 'Envoi en cours...',
       sent_title: 'Message envoyé',
       sent_sub: "Je reviens vers vous très vite, sous 48 heures.",
+      badge: 'Réponse sous 48h',
+      again: 'Nouveau message',
       // ✅ Message d'erreur traduit
       error_msg: "✕ Erreur lors de l'envoi. Réessaie ou contacte-moi directement.",
       footer: "© 2025 Tokiniaina Andriamanantsoa — Construit avec Next.js & une touche d'organique",
@@ -382,6 +384,8 @@ export const T = {
       sending: 'Sending...',
       sent_title: 'Message sent',
       sent_sub: "I get back to you within 48 hours.",
+      badge: 'Reply within 48h',
+      again: 'New message',
       // ✅ Error message translated
       error_msg: '✕ Failed to send. Please retry or contact me directly.',
       footer: '© 2025 Tokiniaina Andriamanantsoa — Built with Next.js & a touch of organic',
