@@ -30,7 +30,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
     setSending(true)
     setError(false)
     try {
-      const res = await fetch('https://formspree.io/f/xpqjlgvb', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
