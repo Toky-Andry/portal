@@ -79,11 +79,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
 
       <div
         className="mt-6 inline-flex items-center gap-2 px-4 py-2"
-        style={{
-          border: '1px solid rgba(0,255,204,0.22)',
-          background: 'rgba(3,6,10,0.7)',
-          backdropFilter: 'blur(8px)',
-        }}
+        style={{ background: 'transparent' }}
       >
         <GlobeIcon size={12} className="shrink-0" />
         <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#8fd8c7' }}>

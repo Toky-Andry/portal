@@ -4,77 +4,9 @@ import { useState } from 'react'
 import { T } from '@/lib/translations'
 import type { Lang } from '@/store/useLangStore'
 import { PanelCard, StopLabel, body, display, mono } from '../ui'
-import { ArrowRightIcon, GitHubIcon, MailIcon, WhatsAppIcon } from '../icons'
+import { ArrowRightIcon, CheckIcon, GitHubIcon, MailIcon, WhatsAppIcon } from '../icons'
 
 const MAX_MESSAGE = 1200
-
-const fieldCss = `
-  .cf-field {
-    width: 100%;
-    background: rgba(255,255,255,0.035);
-    border: 1px solid rgba(255,255,255,0.09);
-    color: #eef0fa;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.84rem;
-    line-height: 1.5;
-    padding: 11px 13px;
-    outline: none;
-    transition: border-color .25s, background .25s, box-shadow .25s;
-  }
-  .cf-field::placeholder { color: #5d6382; }
-  .cf-field:hover { border-color: rgba(255,255,255,0.16); }
-  .cf-field:focus {
-    border-color: rgba(0,255,204,0.5);
-    background: rgba(0,255,204,0.04);
-    box-shadow: 0 0 0 3px rgba(0,255,204,0.08);
-  }
-  .cf-field:focus-visible { outline: none; }
-  .cf-label {
-    display: block;
-    font-family: 'Space Mono', monospace;
-    font-size: 8.5px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #8a90ad;
-    margin-bottom: 6px;
-  }
-  .cf-send { transition: background .25s, color .25s, box-shadow .25s; }
-  .cf-send:not(:disabled):hover {
-    background: #00ffcc;
-    color: #04110e;
-    box-shadow: 0 14px 34px rgba(0,255,204,0.22);
-  }
-  .cf-send svg { transition: transform .25s; }
-  .cf-send:not(:disabled):hover svg { transform: translateX(4px); }
-  .cf-link {
-    transition: border-color .25s, background .25s, transform .25s;
-  }
-  .cf-link:hover {
-    border-color: rgba(0,255,204,0.4);
-    background: rgba(0,255,204,0.05);
-    transform: translateY(-2px);
-  }
-  .cf-link--wa:hover {
-    border-color: rgba(37,211,102,0.45);
-    background: rgba(37,211,102,0.06);
-  }
-  .panel-scroll.cf-scroll { max-height: 74svh; }
-  .cf-channel-value { display: none; }
-  @media (min-width: 420px) {
-    .cf-channel-value { display: block; }
-  }
-  .cf-dot {
-    animation: cfPulse 2.4s ease-in-out infinite;
-  }
-  @keyframes cfPulse {
-    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,255,204,0.5); }
-    50% { opacity: .55; box-shadow: 0 0 0 5px rgba(0,255,204,0); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .cf-send, .cf-link, .cf-field { transition: none; }
-    .cf-dot { animation: none; }
-  }
-`
 
 export default function ContactPanel({ lang, active }: { lang: Lang; active: boolean }) {
   const t = T[lang].contact
@@ -135,56 +67,60 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
 
   return (
     <PanelCard visible={active}>
-      <style>{fieldCss}</style>
       <div className="stop-scroll panel-scroll cf-scroll">
         <StopLabel index={5} text={fr ? 'Sortie' : 'Exit'} />
 
-        <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-          <h2 style={{ ...display, fontSize: 'clamp(1.6rem, 3.6vw, 2.3rem)' }}>{t.h2}</h2>
+        <div className="mb-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <h2 style={{ ...display, fontSize: 'clamp(1.45rem, 3.1vw, 1.95rem)' }}>{t.h2}</h2>
           <span
-            className="inline-flex items-center gap-2"
-            style={{
-              ...mono,
-              fontSize: 8,
-              padding: '5px 9px',
-              border: '1px solid rgba(0,255,204,0.25)',
-              background: 'rgba(0,255,204,0.05)',
-              color: '#00ffcc',
-              letterSpacing: '0.14em',
-            }}
+            className="cf-badge inline-flex items-center gap-1.5"
+            style={{ ...mono, fontSize: 7.5, padding: '4px 10px', letterSpacing: '0.12em' }}
           >
-            <span className="cf-dot block h-1.5 w-1.5 rounded-full" style={{ background: '#00ffcc' }} />
+            <span
+              className="flex h-3.5 w-3.5 items-center justify-center rounded-full"
+              style={{ background: '#00ffcc', color: '#04120e', boxShadow: '0 0 10px rgba(0,255,204,0.45)' }}
+            >
+              <CheckIcon size={8} />
+            </span>
             {t.badge}
           </span>
         </div>
 
-        <p style={{ ...body, fontSize: '0.78rem', color: '#9aa0bd', marginBottom: '1rem' }}>{t.sub}</p>
+        <p style={{ ...body, fontSize: '0.74rem', color: '#9aa0bd', marginBottom: '0.85rem', lineHeight: 1.6 }}>{t.sub}</p>
 
         {/* direct channels */}
-        <div className="mb-4 grid grid-cols-3 gap-2">
+        <div className="mb-3 grid grid-cols-3 gap-1.5">
           {channels.map(c => (
             <a
               key={c.label}
               href={c.href}
               {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className={`cf-link flex flex-col gap-1.5 px-3 py-2.5 ${
+              className={`cf-link flex items-center gap-2 px-2.5 py-2 ${
                 c.label === 'WhatsApp' ? 'cf-link--wa' : ''
               }`}
               style={{
-                border: '1px solid rgba(255,255,255,0.09)',
+                border: '1px solid rgba(255,255,255,0.08)',
                 background: 'rgba(255,255,255,0.02)',
                 minWidth: 0,
+                borderRadius: 12,
               }}
             >
-              <span style={{ color: c.tone }}>{c.icon}</span>
-              <span style={{ ...mono, fontSize: 7.5, color: '#8a90ad', display: 'block', letterSpacing: '0.14em' }}>
-                {c.label}
-              </span>
               <span
-                className="cf-channel-value block truncate"
-                style={{ fontFamily: 'DM Sans, sans-serif', fontSize: '0.72rem', color: '#eef0fa' }}
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+                style={{ background: 'rgba(255,255,255,0.05)', color: c.tone }}
               >
-                {c.value}
+                {c.icon}
+              </span>
+              <span className="min-w-0">
+                <span style={{ ...mono, fontSize: 7, color: '#8a90ad', display: 'block', letterSpacing: '0.12em' }}>
+                  {c.label}
+                </span>
+                <span
+                  className="cf-channel-value block truncate"
+                  style={{ fontFamily: 'DM Sans, sans-serif', fontSize: '0.68rem', color: '#eef0fa' }}
+                >
+                  {c.value}
+                </span>
               </span>
             </a>
           ))}
@@ -194,6 +130,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
           <div
             className="flex flex-col items-center justify-center px-5 py-7 text-center"
             style={{
+              borderRadius: 20,
               border: '1px solid rgba(0,255,204,0.22)',
               background:
                 'radial-gradient(ellipse at 50% 0%, rgba(0,255,204,0.1), rgba(0,255,204,0.02) 60%, transparent 100%)',
@@ -274,7 +211,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
                 style={{ resize: 'none' }}
               />
               <span
-                className="mt-1 block text-right"
+                className="mt-0.5 block text-right"
                 style={{ ...mono, fontSize: 7.5, color: '#5d6382', letterSpacing: '0.1em' }}
               >
                 {form.message.length} / {MAX_MESSAGE}
@@ -299,15 +236,19 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
             <button
               type="submit"
               disabled={sending}
-              className="cf-send inline-flex w-full items-center justify-center gap-2"
+              className="cf-send ml-auto flex w-auto items-center justify-center gap-2"
               style={{
-                padding: '13px',
-                background: sending ? 'rgba(0,255,204,0.06)' : 'rgba(0,255,204,0.12)',
-                border: '1px solid rgba(0,255,204,0.4)',
-                color: '#00ffcc',
+                padding: '10px 22px',
+                borderRadius: 999,
+                background: sending
+                  ? 'rgba(0,255,204,0.16)'
+                  : 'linear-gradient(120deg, #00ffcc 0%, #46e6cf 55%, #9b5de5 140%)',
+                border: 'none',
+                color: sending ? '#8ff5e4' : '#04120e',
                 fontFamily: 'Space Mono, monospace',
                 fontSize: 9,
-                letterSpacing: '0.25em',
+                fontWeight: 700,
+                letterSpacing: '0.18em',
                 textTransform: 'uppercase',
                 cursor: sending ? 'wait' : 'pointer',
               }}

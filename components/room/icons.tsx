@@ -43,6 +43,14 @@ export function WhatsAppIcon({ size = 14, className }: IconProps) {
   )
 }
 
+export function CheckIcon({ size = 14, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...stroke} aria-hidden>
+      <path d="m5 13 4.5 4.5L19 7" />
+    </svg>
+  )
+}
+
 export function CloseIcon({ size = 14, className }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" className={className} {...stroke} aria-hidden>

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { T } from '@/lib/translations'
 import type { Lang } from '@/store/useLangStore'
 import { PanelCard, StopLabel, body, display, mono, TAG_STYLE } from '../ui'
+import ProjectRail from './ProjectRail'
 import {
   ArrowUpRightIcon,
   ChevronLeftIcon,
@@ -12,8 +13,10 @@ import {
   CloseIcon,
   GitHubIcon,
   GitLabIcon,
+  GlobeIcon,
   ImageIcon,
   LockIcon,
+  SparkIcon,
 } from '../icons'
 
 type Project = {
@@ -26,11 +29,12 @@ type Project = {
   images: readonly string[]
   github: string | null
   gitlab: string | null
+  live?: string | null
+  logo?: string | null
+  cover?: string | null
   inProgress: boolean
   confidential: boolean
 }
-
-const VISIBLE = 4
 
 /* ---------- project window ---------- */
 
@@ -201,6 +205,65 @@ function ProjectModal({
                   </button>
                 )}
               </div>
+            ) : project.live ? (
+              <a
+                href={project.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative flex flex-1 flex-col items-center justify-center overflow-hidden py-16"
+                style={{
+                  border: `1px solid ${project.color}33`,
+                  background: `radial-gradient(ellipse at 50% 0%, ${project.color}18, rgba(255,255,255,0.015) 65%)`,
+                }}
+              >
+                {project.cover && (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={project.cover}
+                      alt=""
+                      aria-hidden
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      style={{ opacity: 0.34 }}
+                    />
+                    <span
+                      className="absolute inset-0"
+                      style={{
+                        background: `linear-gradient(to top, rgba(7,10,17,0.98) 0%, rgba(7,10,17,0.93) 42%, rgba(7,10,17,0.66) 78%, ${project.color}1f 100%)`,
+                      }}
+                    />
+                  </>
+                )}
+                <span className="relative flex flex-col items-center gap-3">
+                {project.logo ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={project.logo}
+                    alt={`${project.title} logo`}
+                    width={76}
+                    height={76}
+                    className="transition-transform duration-300 group-hover:scale-105"
+                    style={{
+                      borderRadius: 18,
+                      border: `1px solid ${project.color}44`,
+                      boxShadow: `0 18px 40px ${project.color}33`,
+                    }}
+                  />
+                ) : (
+                  <span
+                    className="flex h-12 w-12 items-center justify-center rounded-full"
+                    style={{ border: `1px solid ${project.color}55`, color: project.color }}
+                  >
+                    <GlobeIcon size={22} />
+                  </span>
+                )}
+                <span style={{ ...display, fontSize: '1.15rem' }}>{project.title}</span>
+                <span style={{ ...mono, fontSize: 9, color: project.color, letterSpacing: '0.16em' }}>
+                  {fr ? 'Voir le site en ligne' : 'Visit the live site'}
+                </span>
+                <span style={{ ...mono, fontSize: 8, color: '#7f8aa8' }}>{project.live.replace(/^https?:\/\//, '')}</span>
+                </span>
+              </a>
             ) : (
               <div
                 className="flex flex-1 flex-col items-center justify-center gap-2 py-14"
@@ -254,11 +317,24 @@ function ProjectModal({
               ))}
             </div>
 
-            {(project.github || project.gitlab) && (
+            {(project.github || project.gitlab || project.live) && (
               <>
                 <div className="my-5 h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
                 <p style={{ ...mono, fontSize: 8, color: '#7f8aa8', marginBottom: 8 }}>{t.links}</p>
                 <div className="flex flex-wrap gap-2">
+                  {project.live && (
+                    <a
+                      href={project.live}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2"
+                      style={{ ...mono, fontSize: 9, color: '#00ffcc', border: '1px solid rgba(0,255,204,0.35)', padding: '7px 12px' }}
+                    >
+                      <GlobeIcon size={12} />
+                      {fr ? 'Site en ligne' : 'Live site'}
+                      <ArrowUpRightIcon size={11} />
+                    </a>
+                  )}
                   {project.github && (
                     <a
                       href={project.github}
@@ -304,140 +380,12 @@ function ProjectModal({
   )
 }
 
-/* ---------- grid ---------- */
-
-function ProjectCard({
-  project,
-  t,
-  onOpen,
-}: {
-  project: Project
-  t: { see: string; inProgress: string; details: string }
-  onOpen: () => void
-}) {
-  const extra = project.tags.length - 3
-
-  return (
-    <article
-      onClick={onOpen}
-      onKeyDown={e => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onOpen()
-        }
-      }}
-      role="button"
-      tabIndex={0}
-      aria-label={`${project.title} — ${t.details}`}
-      className="group flex cursor-pointer flex-col transition-all duration-300"
-      style={{
-        border: '1px solid rgba(255,255,255,0.07)',
-        background: 'rgba(255,255,255,0.02)',
-        padding: '0.85rem',
-      }}
-      onMouseEnter={e => {
-        e.currentTarget.style.borderColor = `${project.color}55`
-        e.currentTarget.style.background = `linear-gradient(160deg, ${project.color}0f, rgba(255,255,255,0.02))`
-      }}
-      onMouseLeave={e => {
-        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.07)'
-        e.currentTarget.style.background = 'rgba(255,255,255,0.02)'
-      }}
-    >
-      <div className="mb-1.5 flex items-center justify-between gap-2">
-        <span style={{ ...display, fontSize: '1.35rem', color: project.color, opacity: 0.85 }}>
-          {project.id}
-        </span>
-        <span
-          style={{
-            ...mono,
-            fontSize: 7,
-            color: project.color,
-            border: `1px solid ${project.color}44`,
-            padding: '2px 6px',
-          }}
-        >
-          {project.category}
-        </span>
-      </div>
-
-      <h3 style={{ ...display, fontSize: '1rem', marginBottom: 4 }}>{project.title}</h3>
-      <p style={{ ...body, fontSize: '0.72rem', lineHeight: 1.5, flex: 1 }}>{project.description}</p>
-
-      <div className="mt-2.5 flex flex-wrap gap-1">
-        {project.tags.slice(0, 3).map(tag => (
-          <span key={tag} style={{ ...TAG_STYLE, fontSize: 7, padding: '2px 5px' }}>{tag}</span>
-        ))}
-        {extra > 0 && (
-          <span style={{ ...TAG_STYLE, fontSize: 7, padding: '2px 5px', color: project.color, borderColor: `${project.color}33` }}>
-            +{extra}
-          </span>
-        )}
-      </div>
-
-      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-        {project.inProgress && (
-          <span style={{ ...mono, fontSize: 7, color: '#ff8080', border: '1px solid rgba(255,128,128,0.3)', padding: '2px 5px' }}>
-            {t.inProgress}
-          </span>
-        )}
-        {project.confidential && (
-          <span
-            className="inline-flex items-center gap-1"
-            style={{ ...mono, fontSize: 7, color: '#8f95b2', border: '1px solid rgba(255,255,255,0.1)', padding: '2px 5px' }}
-          >
-            <LockIcon size={8} />
-            NDA
-          </span>
-        )}
-        {project.github && (
-          <a
-            href={project.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={e => e.stopPropagation()}
-            className="inline-flex items-center gap-1"
-            style={{ ...mono, fontSize: 7, color: '#d4d7e6', border: '1px solid rgba(255,255,255,0.14)', padding: '3px 6px' }}
-          >
-            <GitHubIcon size={9} />
-            GitHub
-          </a>
-        )}
-        {project.gitlab && (
-          <a
-            href={project.gitlab}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={e => e.stopPropagation()}
-            className="inline-flex items-center gap-1"
-            style={{ ...mono, fontSize: 7, color: '#fc8a4e', border: '1px solid rgba(252,109,38,0.35)', padding: '3px 6px' }}
-          >
-            <GitLabIcon size={9} />
-            GitLab
-          </a>
-        )}
-
-        <span
-          className="ml-auto inline-flex items-center gap-1 transition-transform duration-300 group-hover:translate-x-0.5"
-          style={{ ...mono, fontSize: 7, color: project.color, whiteSpace: 'nowrap' }}
-        >
-          {t.details}
-          <ArrowUpRightIcon size={9} />
-        </span>
-      </div>
-    </article>
-  )
-}
-
 export default function ProjectsPanel({ lang, active }: { lang: Lang; active: boolean }) {
   const t = T[lang].projects
   const fr = lang === 'fr'
   const [open, setOpen] = useState<Project | null>(null)
-  const [showAll, setShowAll] = useState(false)
 
   const projects = t.items as readonly Project[]
-  const displayed = showAll ? projects : projects.slice(0, VISIBLE)
-  const hidden = projects.length - VISIBLE
 
   const labels = {
     see: t.see,
@@ -446,6 +394,7 @@ export default function ProjectsPanel({ lang, active }: { lang: Lang; active: bo
     links: fr ? 'Liens' : 'Links',
     noShots: fr ? 'Captures indisponibles : projet sous NDA.' : 'No screenshots: project under NDA.',
     details: fr ? 'Détails' : 'Details',
+    live: fr ? 'En ligne' : 'Live',
   }
 
   return (
@@ -458,54 +407,23 @@ export default function ProjectsPanel({ lang, active }: { lang: Lang; active: bo
               <h2 style={{ ...display, fontSize: 'clamp(1.8rem, 4vw, 2.6rem)' }}>{t.h2}</h2>
             </div>
             <span
-              style={{
-                ...mono,
-                fontSize: 8,
-                color: '#00ffcc',
-                border: '1px solid rgba(0,255,204,0.25)',
-                padding: '4px 8px',
-                whiteSpace: 'nowrap',
-                marginTop: 2,
-              }}
+              className="cf-badge inline-flex items-center gap-1.5"
+              style={{ ...mono, fontSize: 7.5, padding: '5px 11px', whiteSpace: 'nowrap', marginTop: 2 }}
             >
+              <SparkIcon size={9} />
               {projects.length} {fr ? 'projets' : 'projects'}
             </span>
           </div>
 
-          <p style={{ ...body, fontSize: '0.75rem', color: '#8f95b2', marginTop: 6, marginBottom: 12 }}>
-            {fr ? 'Clique un projet pour voir la stack et les captures.' : 'Click a project to see the stack and screenshots.'}
+          <p style={{ ...body, fontSize: '0.75rem', color: '#8f95b2', marginTop: 6, marginBottom: 10 }}>
+            {fr ? 'Tous mes projets. Ouvre une carte pour la stack et les détails.' : 'All my projects. Open a card for the stack and details.'}
           </p>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {displayed.map(project => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                t={{ see: labels.see, inProgress: labels.inProgress, details: labels.details }}
-                onOpen={() => setOpen(project)}
-              />
-            ))}
-          </div>
-
-          {hidden > 0 && (
-            <button
-              onClick={() => setShowAll(v => !v)}
-              className="mt-3 w-full"
-              style={{
-                ...mono,
-                fontSize: 9,
-                color: '#00ffcc',
-                border: '1px solid rgba(0,255,204,0.28)',
-                background: 'rgba(0,255,204,0.04)',
-                padding: '9px 12px',
-                cursor: 'pointer',
-              }}
-            >
-              {showAll
-                ? fr ? 'Voir moins' : 'See less'
-                : fr ? `Voir plus de projets (+${hidden})` : `See more projects (+${hidden})`}
-            </button>
-          )}
+          <ProjectRail
+            projects={projects}
+            fr={fr}
+            onOpen={project => setOpen(projects.find(p => p.id === project.id) ?? null)}
+          />
         </div>
       </PanelCard>
 
