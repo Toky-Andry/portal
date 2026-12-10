@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { T } from '@/lib/translations'
 import type { Lang } from '@/store/useLangStore'
 import { PanelCard, StopLabel, body, display, mono, TAG_STYLE } from '../ui'
-import { BriefcaseIcon, CodeIcon, LayersIcon, ServerIcon, WrenchIcon } from '../icons'
+import { BriefcaseIcon, CodeIcon, LayersIcon, ServerIcon, SparkIcon, WrenchIcon } from '../icons'
 
 const STACK = [
   {
@@ -34,9 +34,18 @@ const STACK = [
       { name: 'Git / GitLab', level: 92 },
     ],
   },
+  {
+    skills: [
+      { name: 'OpenAI / Claude API', level: 86 },
+      { name: 'Prompt engineering', level: 88 },
+      { name: 'n8n / Make', level: 80 },
+      { name: 'Python automation', level: 78 },
+      { name: 'LangChain', level: 70 },
+    ],
+  },
 ]
 
-const OTHER_TOOLS = ['Flutter', 'Docker', 'Figma', 'Stripe', 'Vercel', 'Postman']
+const OTHER_TOOLS = ['Flutter', 'Docker', 'Figma', 'Stripe', 'Vercel', 'Postman', 'n8n', 'Make', 'OpenAI API']
 
 export default function JourneyPanel({ lang, active }: { lang: Lang; active: boolean }) {
   const exp = T[lang].experience
@@ -109,7 +118,7 @@ export default function JourneyPanel({ lang, active }: { lang: Lang; active: boo
           <div>
             <div className="mb-4 flex flex-wrap gap-2">
               {sk.categories.map((cat, i) => {
-                const CatIcon = [CodeIcon, ServerIcon, WrenchIcon][i] ?? CodeIcon
+                const CatIcon = [CodeIcon, ServerIcon, WrenchIcon, SparkIcon][i] ?? CodeIcon
                 return (
                   <button
                     key={cat.name}

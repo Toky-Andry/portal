@@ -17,6 +17,11 @@ export default function RoomPortfolio() {
   const [active, setActive] = useState(0)
   const [ready, setReady] = useState(false)
   const [webgl, setWebgl] = useState(true)
+
+  // Keep the page language in sync with the toggle.
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
   const readyRef = useRef(false)
   const progressRef = useRef<HTMLDivElement>(null)
 
