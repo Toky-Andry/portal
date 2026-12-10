@@ -57,6 +57,21 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <meta name="google-site-verification" content="IM3hp7KhQmSwhe6ljw1dtWqJ1aCx6LCM_ejsbUA3f7U" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'Person',
+              name: 'Tokiniaina Andriamanantsoa',
+              url: siteUrl,
+              jobTitle: 'Fullstack Developer',
+              sameAs: ['https://github.com/Toky-Andry'],
+              email: 'mailto:itclickmantoky@gmail.com',
+            }),
+          }}
+        />
       </head>
       <body>
         <a href="#main" className="skip-link">
