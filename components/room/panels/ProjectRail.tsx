@@ -155,6 +155,8 @@ export default function ProjectRail({
                   <img
                     src={(project.cover ?? project.images[0]) as string}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     draggable={false}
                     className="h-full w-full object-cover"
                     style={{ opacity: 0.6, objectPosition: project.cover ? 'center' : 'top center' }}

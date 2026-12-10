@@ -53,6 +53,11 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Keep the page language correct for screen readers.
+  useEffect(() => {
+    document.documentElement.lang = lang
+  }, [lang])
+
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
     setMenuOpen(false)
@@ -96,6 +101,7 @@ export default function Navbar() {
               const active = activeSection === id
               return (
                 <button key={id} onClick={() => scrollTo(id)}
+                  aria-current={active ? 'true' : undefined}
                   style={{
                     fontFamily: 'Space Mono, monospace', fontSize: '10px',
                     letterSpacing: '0.14em', textTransform: 'uppercase',
@@ -121,6 +127,7 @@ export default function Navbar() {
             <button
               onClick={toggle}
               data-cursor="true"
+              aria-label={lang === 'fr' ? 'Passer en anglais' : 'Switch to French'}
               title={lang === 'fr' ? 'Switch to English' : 'Passer en français'}
               className="group flex items-center gap-2 transition-all duration-300"
               style={{
@@ -168,7 +175,10 @@ export default function Navbar() {
             {/* Burger mobile */}
             <button
               className="flex md:hidden flex-col gap-1.5 w-8 h-8 justify-center items-end"
-              onClick={() => setMenuOpen(!menuOpen)} aria-label="Menu"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
             >
               <span style={{ display:'block', width:22, height:1, background:'#00ffcc', transition:'all 0.3s', transform:menuOpen?'translateY(5px) rotate(45deg)':'none' }} />
               <span style={{ display:'block', width:14, height:1, background:'#00ffcc', transition:'all 0.3s', opacity:menuOpen?0:1 }} />
@@ -180,10 +190,13 @@ export default function Navbar() {
 
       {/* Mobile overlay */}
       <div
+        id="mobile-menu"
         className="fixed inset-0 z-40 md:hidden flex flex-col items-center justify-center gap-8 transition-all duration-500"
         style={{
           background: 'rgba(8,8,12,0.98)', backdropFilter: 'blur(20px)',
-          opacity: menuOpen ? 1 : 0, pointerEvents: menuOpen ? 'auto' : 'none',
+          opacity: menuOpen ? 1 : 0,
+          pointerEvents: menuOpen ? 'auto' : 'none',
+          visibility: menuOpen ? 'visible' : 'hidden',
         }}
       >
         {t.nav.map((label, i) => (
@@ -204,6 +217,7 @@ export default function Navbar() {
         {/* Toggle langue mobile */}
         <button
           onClick={toggle}
+          aria-label={lang === 'fr' ? 'Passer en anglais' : 'Switch to French'}
           style={{
             display:'flex', alignItems:'center', gap:16,
             marginTop:'1rem',

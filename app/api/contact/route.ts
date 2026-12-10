@@ -38,6 +38,16 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json().catch(() => null)
+
+  // Spam guards: a filled trap field, or a form sent too fast, is a bot.
+  // Answer as if it worked so the bot gets no hint.
+  const trap = String(body?.website ?? '').trim()
+  const elapsed = Number(body?.elapsed ?? 0)
+  if (trap || !Number.isFinite(elapsed) || elapsed < 2500) {
+    console.warn('contact: spam blocked')
+    return NextResponse.json({ ok: true })
+  }
+
   const name = String(body?.name ?? '').trim().slice(0, 80)
   const email = String(body?.email ?? '').trim().slice(0, 120)
   const message = String(body?.message ?? '').trim().slice(0, 4000)

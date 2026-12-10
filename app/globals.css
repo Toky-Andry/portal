@@ -252,6 +252,27 @@ body {
   }
 }
 
+/* Accessibility: a clear ring for keyboard users. */
+:focus-visible {
+  outline: 2px solid #00ffcc;
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: -9999px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: #00ffcc;
+  color: #04120e;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.skip-link:focus { left: 12px; }
+
 @keyframes glowPulse {
   0%, 100% {
     border-color: rgba(0, 255, 204, 0.3);

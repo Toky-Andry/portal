@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { T } from '@/lib/translations'
 import type { Lang } from '@/store/useLangStore'
 import { PanelCard, StopLabel, body, display, mono } from '../ui'
@@ -15,6 +15,9 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState(false)
+  const [honeypot, setHoneypot] = useState('')
+  // Time the visitor spends on the form. Bots send it in under a second.
+  const startedAt = useRef(Date.now())
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -25,7 +28,11 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          website: honeypot,
+          elapsed: Date.now() - startedAt.current,
+        }),
       })
       if (res.ok) {
         setSent(true)
@@ -128,6 +135,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
 
         {sent ? (
           <div
+            role="status"
             className="flex flex-col items-center justify-center px-5 py-7 text-center"
             style={{
               borderRadius: 20,
@@ -171,6 +179,20 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
           </div>
         ) : (
           <form onSubmit={submit} noValidate={false} className="space-y-3">
+            {/* Trap field: people never see it, bots fill it in. */}
+            <div aria-hidden="true" style={{ position: 'absolute', left: -9999, top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
+              <label htmlFor="cf-website">Website</label>
+              <input
+                id="cf-website"
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={e => setHoneypot(e.target.value)}
+              />
+            </div>
+
             <div className="grid grid-cols-2 gap-2">
               <label className="block">
                 <span className="cf-label">{t.name}</span>
@@ -220,6 +242,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
 
             {error && (
               <p
+                role="alert"
                 style={{
                   ...mono,
                   fontSize: 8,

@@ -122,7 +122,8 @@ function ProjectModal({
 
           <button
             onClick={onClose}
-            aria-label="Close"
+            autoFocus
+            aria-label={fr ? 'Fermer' : 'Close'}
             className="flex h-9 w-9 shrink-0 items-center justify-center transition-colors"
             style={{ color: '#c9cee0', border: '1px solid rgba(255,255,255,0.14)', background: 'rgba(255,255,255,0.03)' }}
           >
@@ -169,7 +170,10 @@ function ProjectModal({
                     >
                       {project.title}
                     </span>
-                    <span style={{ ...mono, fontSize: 8, color: '#5d6382', marginLeft: 'auto', whiteSpace: 'nowrap' }}>
+                    <span
+                      aria-live="polite"
+                      style={{ ...mono, fontSize: 8, color: '#5d6382', marginLeft: 'auto', whiteSpace: 'nowrap' }}
+                    >
                       {index + 1}/{total}
                     </span>
                   </div>
@@ -279,18 +283,29 @@ function ProjectModal({
             {total > 1 && (
               <div className="no-bar mt-3 flex shrink-0 justify-center gap-2 overflow-x-auto pb-1">
                 {project.images.map((img, i) => (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
+                  <button
                     key={img}
-                    src={img}
-                    alt=""
+                    type="button"
                     onClick={() => setIndex(i)}
-                    className="h-10 w-16 shrink-0 cursor-pointer object-cover transition-all duration-200"
+                    aria-label={fr ? `Capture ${i + 1}` : `Screenshot ${i + 1}`}
+                    aria-current={i === index ? 'true' : undefined}
+                    className="h-10 w-16 shrink-0 cursor-pointer overflow-hidden transition-all duration-200"
                     style={{
                       opacity: i === index ? 1 : 0.4,
                       border: i === index ? `2px solid ${project.color}` : '2px solid rgba(255,255,255,0.1)',
+                      padding: 0,
+                      background: 'transparent',
                     }}
-                  />
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={img}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
                 ))}
               </div>
             )}
