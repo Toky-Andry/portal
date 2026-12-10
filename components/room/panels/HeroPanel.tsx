@@ -51,10 +51,10 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
       <p
         style={{
           fontFamily: 'Cormorant Garamond, serif',
-          fontSize: 'clamp(0.8rem, 2.4vw, 1.5rem)',
-          letterSpacing: '0.32em',
-          color: '#8f93b8',
-          marginTop: 8,
+          fontSize: 'clamp(1rem, 2.8vw, 1.8rem)',
+          letterSpacing: '0.18em',
+          color: '#b9bdd4',
+          marginTop: 6,
           textShadow: '0 2px 24px rgba(0,0,0,0.9)',
         }}
       >
@@ -77,14 +77,62 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
         {t.sub} · {t.tag}
       </p>
 
-      <div
-        className="mt-6 inline-flex items-center gap-2 px-4 py-2"
-        style={{ background: 'transparent' }}
-      >
-        <GlobeIcon size={12} className="shrink-0" />
-        <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#8fd8c7' }}>
-          {fr ? 'Disponible · Remote' : 'Available · Remote'}
-        </span>
+      {/* Trois offres claires */}
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
+        {(fr
+          ? ['Sites web', 'Applications métier', 'Automatisation IA']
+          : ['Websites', 'Business apps', 'AI automation']
+        ).map(o => (
+          <span
+            key={o}
+            className="inline-flex items-center"
+            style={{
+              fontFamily: 'Space Mono, monospace',
+              fontSize: 8,
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
+              padding: '6px 12px',
+              borderRadius: 999,
+              border: '1px solid rgba(0,255,204,0.28)',
+              background: 'rgba(0,255,204,0.05)',
+              color: '#8ff5e4',
+            }}
+          >
+            {o}
+          </span>
+        ))}
+      </div>
+
+      {/* CV visible dès l'arrivée */}
+      <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+        <a
+          href={fr ? '/CV/FR.pdf' : '/CV/ENG.pdf'}
+          download
+          className="inline-flex items-center gap-2"
+          style={{
+            fontFamily: 'Space Mono, monospace',
+            fontSize: 9,
+            fontWeight: 700,
+            letterSpacing: '0.18em',
+            textTransform: 'uppercase',
+            padding: '10px 20px',
+            borderRadius: 999,
+            background: 'linear-gradient(120deg, #00ffcc 0%, #46e6cf 55%, #9b5de5 140%)',
+            color: '#04120e',
+            border: 'none',
+          }}
+        >
+          {fr ? 'Télécharger mon CV' : 'Download my CV'}
+        </a>
+        <div
+          className="inline-flex items-center gap-2 px-4 py-2"
+          style={{ background: 'transparent' }}
+        >
+          <GlobeIcon size={12} className="shrink-0" />
+          <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#8fd8c7' }}>
+            {fr ? 'Disponible · Remote' : 'Available · Remote'}
+          </span>
+        </div>
       </div>
 
       <div className="mt-9 flex flex-col items-center gap-2">
