@@ -22,7 +22,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
         }}
       />
 
-      <div className="mx-auto mb-5 flex justify-center">
+      <div className="mx-auto flex justify-center" style={{ marginBottom: 'clamp(8px, 2vh, 20px)' }}>
         <img
           src="/profile-avatar.jpg"
           alt={fr ? 'Photo de Tokiniaina ANDRIAMANANTSOA' : 'Photo of Tokiniaina ANDRIAMANANTSOA'}
@@ -32,8 +32,8 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
           decoding="async"
           className="rounded-full object-cover"
           style={{
-            width: 'clamp(88px, 18vw, 128px)',
-            height: 'clamp(88px, 18vw, 128px)',
+            width: 'clamp(64px, min(18vw, 13vh), 128px)',
+            height: 'clamp(64px, min(18vw, 13vh), 128px)',
             border: '1px solid rgba(0,255,204,0.35)',
             boxShadow: '0 0 0 4px rgba(3,5,9,0.55), 0 0 40px rgba(0,255,204,0.18), 0 8px 30px rgba(0,0,0,0.6)',
           }}
@@ -47,7 +47,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
           letterSpacing: '0.42em',
           textTransform: 'uppercase',
           color: '#00ffcc',
-          marginBottom: '1.1rem',
+          marginBottom: 'clamp(6px, 1.6vh, 18px)',
         }}
       >
         {fr ? 'Chambre de développeur' : "Developer's room"}
@@ -58,7 +58,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
           fontFamily: 'Cormorant Garamond, serif',
           fontWeight: 300,
           color: '#f7f7ff',
-          fontSize: 'clamp(2.9rem, 9vw, 6rem)',
+          fontSize: 'clamp(2rem, min(9vw, 8.5vh), 6rem)',
           letterSpacing: '0.06em',
           lineHeight: 0.98,
           textShadow: '0 0 90px rgba(0,255,204,0.18), 0 2px 40px rgba(0,0,0,0.7)',
@@ -69,7 +69,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
       <p
         style={{
           fontFamily: 'Cormorant Garamond, serif',
-          fontSize: 'clamp(1rem, 2.8vw, 1.8rem)',
+          fontSize: 'clamp(0.9rem, min(2.8vw, 3vh), 1.8rem)',
           letterSpacing: '0.18em',
           color: '#b9bdd4',
           marginTop: 6,
@@ -80,8 +80,12 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
       </p>
 
       <div
-        className="mx-auto my-5 h-px w-24"
-        style={{ background: 'linear-gradient(90deg, transparent, #00ffcc, transparent)' }}
+        className="mx-auto h-px w-24"
+        style={{
+          marginTop: 'clamp(8px, 2vh, 20px)',
+          marginBottom: 'clamp(8px, 2vh, 20px)',
+          background: 'linear-gradient(90deg, transparent, #00ffcc, transparent)',
+        }}
       />
 
       <p
@@ -96,7 +100,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
       </p>
 
       {/* Trois offres claires */}
-      <div className="mt-5 flex flex-wrap justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2" style={{ marginTop: 'clamp(6px, 2vh, 20px)' }}>
         {(fr
           ? ['Sites web', 'Applications métier', 'Automatisation IA']
           : ['Websites', 'Business apps', 'AI automation']
@@ -122,7 +126,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
       </div>
 
       {/* CV visible dès l'arrivée */}
-      <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+      <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center" style={{ marginTop: 'clamp(8px, 2.5vh, 24px)' }}>
         <a
           href={fr ? '/CV/FR.pdf' : '/CV/ENG.pdf'}
           download
@@ -153,7 +157,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
         </div>
       </div>
 
-      <div className="mt-9 flex flex-col items-center gap-2">
+      <div className="hero-scroll-hint flex flex-col items-center gap-2" style={{ marginTop: 'clamp(10px, 3vh, 36px)' }}>
         <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 8, letterSpacing: '0.4em', textTransform: 'uppercase', color: '#8a90ad' }}>
           {fr ? 'Défile pour entrer' : 'Scroll to enter'}
         </span>

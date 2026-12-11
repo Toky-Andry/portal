@@ -35,6 +35,16 @@ body {
   height: 100svh;
 }
 
+/* Short laptop screens: no room for the scroll hint. */
+@media (max-height: 620px) {
+  .hero-scroll-hint { display: none; }
+}
+
+/* Short screens: leave space for the panel title above the scroll area. */
+@media (max-height: 760px) and (min-width: 1024px) {
+  .panel-scroll { max-height: 56vh; max-height: 56svh; }
+}
+
 .panel-scroll {
   max-height: 60vh;
   max-height: 60svh;

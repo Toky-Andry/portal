@@ -146,7 +146,7 @@ export default function RoomPortfolio() {
             key={stop.id}
             id={stop.id}
             data-stop={i}
-            className="stop-section relative flex w-full items-end justify-center px-4 pb-8 pt-24 sm:px-8 lg:items-center lg:pb-20"
+            className="stop-section relative flex w-full items-end justify-center px-4 pb-6 pt-20 sm:px-8 sm:pt-24 lg:items-center lg:pb-10"
           >
             {i === 0 && (
               <div
