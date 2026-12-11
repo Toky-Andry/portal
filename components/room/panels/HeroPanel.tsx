@@ -22,6 +22,24 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
         }}
       />
 
+      <div className="mx-auto mb-5 flex justify-center">
+        <img
+          src="/profile-avatar.jpg"
+          alt={fr ? 'Photo de Tokiniaina ANDRIAMANANTSOA' : 'Photo of Tokiniaina ANDRIAMANANTSOA'}
+          width={128}
+          height={128}
+          loading="eager"
+          decoding="async"
+          className="rounded-full object-cover"
+          style={{
+            width: 'clamp(88px, 18vw, 128px)',
+            height: 'clamp(88px, 18vw, 128px)',
+            border: '1px solid rgba(0,255,204,0.35)',
+            boxShadow: '0 0 0 4px rgba(3,5,9,0.55), 0 0 40px rgba(0,255,204,0.18), 0 8px 30px rgba(0,0,0,0.6)',
+          }}
+        />
+      </div>
+
       <p
         style={{
           fontFamily: 'Space Mono, monospace',
