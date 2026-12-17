@@ -36,11 +36,16 @@ export default function RoomPortfolio() {
     return () => window.clearTimeout(timer)
   }, [markReady])
 
-  // Old PC or old phone without WebGL: keep the content, drop the 3D.
+  // Old PC, old phone, save-data or no WebGL: keep the content, drop the 3D.
+  // This avoids downloading the heavy 3D library on weak devices.
   useEffect(() => {
     try {
+      const coarse = window.matchMedia('(pointer: coarse)').matches
+      const cores = navigator.hardwareConcurrency || 8
+      const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+      const weak = coarse || cores <= 4 || conn?.saveData === true
       const canvas = document.createElement('canvas')
-      const ok = !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+      const ok = !weak && !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
       setWebgl(ok)
       if (!ok) markReady()
     } catch {

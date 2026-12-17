@@ -37,6 +37,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: 'rate_limited' }, { status: 429 })
   }
 
+  // Refuse very large bodies before reading them.
+  const length = Number(req.headers.get('content-length') ?? 0)
+  if (!Number.isFinite(length) || length > 20_000) {
+    return NextResponse.json({ ok: false, error: 'too_large' }, { status: 413 })
+  }
+
   const body = await req.json().catch(() => null)
 
   // Spam guards: a filled trap field, or a form sent too fast, is a bot.
