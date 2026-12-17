@@ -652,7 +652,7 @@ export default function Room() {
       <pointLight position={[0.7, 1.8, -2.7]} intensity={5} distance={5} color="#00ffcc" />
       <pointLight position={[2.6, 2.2, 1.5]} intensity={2.2} distance={9} color="#9b5de5" />
 
-      {/* soft light from the window, paints the floor */}
+      {/* soft light from the window, paints the floor (no shadow: cheaper) */}
       <spotLight
         position={[3.4, 2.7, -3.7]}
         intensity={26}
@@ -661,9 +661,6 @@ export default function Room() {
         decay={1.6}
         distance={20}
         color="#a9c8ff"
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.0008}
       />
 
       {/* small warm light over the shelf */}

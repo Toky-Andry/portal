@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
 import { useLangStore } from '@/store/useLangStore'
 import { STOPS, scrollP } from './config'
@@ -9,14 +10,31 @@ import JourneyPanel from './panels/JourneyPanel'
 import PersonalPanel from './panels/PersonalPanel'
 import ContactPanel from './panels/ContactPanel'
 
+const RoomScene = dynamic(() => import('./RoomScene'), { ssr: false })
+
 export default function RoomPortfolio() {
   const { lang } = useLangStore()
   const [active, setActive] = useState(0)
+  const [webgl, setWebgl] = useState(false)
 
   // Keep the page language in sync with the toggle.
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
+
+  // Old phone, save-data or no WebGL: keep the content, drop the 3D.
+  useEffect(() => {
+    try {
+      const coarse = window.matchMedia('(pointer: coarse)').matches
+      const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+      const weak = coarse || conn?.saveData === true
+      const canvas = document.createElement('canvas')
+      const ok = !weak && !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
+      setWebgl(ok)
+    } catch {
+      setWebgl(false)
+    }
+  }, [])
 
   useEffect(() => {
     let raf = 0
@@ -62,7 +80,7 @@ export default function RoomPortfolio() {
 
   return (
     <div className="relative">
-      {/* light background, no 3D and no animation */}
+      {/* fixed background: 3D room if the device can handle it, else gradient */}
       <div
         className="fixed inset-0 z-0"
         style={{ background: 'radial-gradient(ellipse at 50% 30%, #12283c 0%, #080b12 55%, #05060a 100%)' }}
@@ -74,6 +92,7 @@ export default function RoomPortfolio() {
               'radial-gradient(circle at 22% 58%, rgba(0,255,204,0.10), transparent 45%), radial-gradient(circle at 72% 42%, rgba(155,93,229,0.10), transparent 45%)',
           }}
         />
+        {webgl && <RoomScene />}
         <div
           className="pointer-events-none absolute inset-0"
           style={{

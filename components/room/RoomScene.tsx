@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import Room from './Room'
@@ -15,9 +15,10 @@ const targetLook = new THREE.Vector3()
 const currentLook = new THREE.Vector3(0, 1.45, -2.6)
 
 function CameraRig() {
-  const { camera, size } = useThree()
+  const { camera, size, invalidate } = useThree()
   const pointer = useRef({ x: 0, y: 0 })
   const reduceMotion = useRef(false)
+  const moved = useRef(true)
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -25,19 +26,30 @@ function CameraRig() {
     const onMedia = () => { reduceMotion.current = media.matches }
     media.addEventListener('change', onMedia)
 
+    // Pointer parallax is skipped on small screens: the 3D is mostly hidden.
     const onMove = (e: PointerEvent) => {
       pointer.current = {
         x: (e.clientX / window.innerWidth) * 2 - 1,
         y: (e.clientY / window.innerHeight) * 2 - 1,
       }
+      moved.current = true
+      invalidate()
     }
     window.addEventListener('pointermove', onMove, { passive: true })
+
+    // A scroll moves the camera, so ask for new frames.
+    const onScroll = () => {
+      moved.current = true
+      invalidate()
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
 
     return () => {
       media.removeEventListener('change', onMedia)
       window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('scroll', onScroll)
     }
-  }, [])
+  }, [invalidate])
 
   useFrame((state, delta) => {
     const last = STOPS.length - 1
@@ -62,54 +74,46 @@ function CameraRig() {
     targetPos.x += pointer.current.x * 0.16
     targetPos.y -= pointer.current.y * 0.1
 
-    // slow breathing, so the room is never fully still
-    const t = state.clock.elapsedTime
-    targetPos.y += Math.sin(t * 0.32) * 0.025
-    targetPos.x += Math.cos(t * 0.24) * 0.02
-
     const k = reduceMotion.current ? 1 : 1 - Math.pow(0.0015, Math.min(delta, 0.1))
     camera.position.lerp(targetPos, k)
     currentLook.lerp(targetLook, k)
     camera.lookAt(currentLook)
+
+    const settled =
+      camera.position.distanceToSquared(targetPos) < 0.00002 &&
+      currentLook.distanceToSquared(targetLook) < 0.00002
+
+    if (settled && !moved.current) {
+      // Nothing moves now: ask for the next frame only on scroll or pointer move.
+      return false
+    }
+    moved.current = false
+    invalidate()
   })
 
   return null
 }
 
-export default function RoomScene({ onReady }: { onReady?: () => void }) {
-  // Old phone or weak machine: fewer pixels, no shadows.
-  const lowPower = useMemo(() => {
-    if (typeof window === 'undefined') return false
-    const coarse = window.matchMedia('(pointer: coarse)').matches
-    const cores = navigator.hardwareConcurrency || 8
-    return coarse || cores <= 4
-  }, [])
-
-  const dpr = useMemo<[number, number]>(() => [1, lowPower ? 1.25 : 1.5], [lowPower])
-
-  // Stop the render loop when the tab is in the background.
-  const [visible, setVisible] = useState(true)
-  useEffect(() => {
-    const onVisibility = () => setVisible(!document.hidden)
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [])
+export default function RoomScene() {
+  // Fewer pixels than a full screen: the room is dark and soft, the loss is small.
+  const dpr = useMemo<[number, number]>(() => [0.75, 1.25], [])
 
   return (
     <Canvas
-      shadows={!lowPower}
+      shadows
       dpr={dpr}
-      frameloop={visible ? 'always' : 'never'}
-      gl={{ antialias: !lowPower, powerPreference: lowPower ? 'default' : 'high-performance' }}
+      frameloop="demand"
+      gl={{ antialias: false, powerPreference: 'high-performance' }}
       camera={{ position: [1.6, 3.5, 8.2], fov: 46, near: 0.1, far: 60 }}
-      onCreated={({ gl }) => {
-        // Nothing in the room moves, so the shadow maps are computed once.
+      onCreated={({ gl, invalidate }) => {
+        // Nothing in the room moves, so the shadow map is computed once.
         gl.shadowMap.autoUpdate = true
         gl.shadowMap.needsUpdate = true
         window.setTimeout(() => {
           gl.shadowMap.autoUpdate = false
+          invalidate()
         }, 1200)
-        onReady?.()
+        invalidate()
       }}
     >
       <color attach="background" args={['#05060a']} />
