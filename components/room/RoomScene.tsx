@@ -94,7 +94,7 @@ function CameraRig() {
   return null
 }
 
-export default function RoomScene() {
+export default function RoomScene({ onReady }: { onReady?: () => void }) {
   // Fewer pixels than a full screen: the room is dark and soft, the loss is small.
   const dpr = useMemo<[number, number]>(() => [0.75, 1.25], [])
 
@@ -109,11 +109,18 @@ export default function RoomScene() {
         // Nothing in the room moves, so the shadow map is computed once.
         gl.shadowMap.autoUpdate = true
         gl.shadowMap.needsUpdate = true
-        window.setTimeout(() => {
-          gl.shadowMap.autoUpdate = false
-          invalidate()
-        }, 1200)
         invalidate()
+        // Wait for two frames: the room is drawn, then the veil can fade out.
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            invalidate()
+            window.setTimeout(() => {
+              gl.shadowMap.autoUpdate = false
+              invalidate()
+            }, 1200)
+            onReady?.()
+          })
+        })
       }}
     >
       <color attach="background" args={['#05060a']} />

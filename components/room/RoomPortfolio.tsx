@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLangStore } from '@/store/useLangStore'
 import { STOPS, scrollP } from './config'
 import HeroPanel from './panels/HeroPanel'
@@ -16,6 +16,22 @@ export default function RoomPortfolio() {
   const { lang } = useLangStore()
   const [active, setActive] = useState(0)
   const [webgl, setWebgl] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [veilGone, setVeilGone] = useState(false)
+  const readyRef = useRef(false)
+
+  const markReady = useCallback(() => {
+    if (readyRef.current) return
+    readyRef.current = true
+    setReady(true)
+    window.setTimeout(() => setVeilGone(true), 750)
+  }, [])
+
+  // Safety net: never keep the loading veil for more than 5 seconds.
+  useEffect(() => {
+    const timer = window.setTimeout(markReady, 5000)
+    return () => window.clearTimeout(timer)
+  }, [markReady])
 
   // Keep the page language in sync with the toggle.
   useEffect(() => {
@@ -31,10 +47,12 @@ export default function RoomPortfolio() {
       const canvas = document.createElement('canvas')
       const ok = !weak && !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
       setWebgl(ok)
+      if (!ok) markReady()
     } catch {
       setWebgl(false)
+      markReady()
     }
-  }, [])
+  }, [markReady])
 
   useEffect(() => {
     let raf = 0
@@ -92,7 +110,7 @@ export default function RoomPortfolio() {
               'radial-gradient(circle at 22% 58%, rgba(0,255,204,0.10), transparent 45%), radial-gradient(circle at 72% 42%, rgba(155,93,229,0.10), transparent 45%)',
           }}
         />
-        {webgl && <RoomScene />}
+        {webgl && <RoomScene onReady={markReady} />}
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -101,6 +119,33 @@ export default function RoomPortfolio() {
           }}
         />
       </div>
+
+      {/* loading veil: blurred content until the 3D scene is ready */}
+      {!veilGone && (
+        <div
+          aria-hidden
+          className={`pointer-events-none fixed inset-0 z-30 flex items-center justify-center transition-opacity duration-700 ${
+            ready ? 'opacity-0' : 'opacity-100'
+          }`}
+          style={{
+            background: 'rgba(5,6,10,0.72)',
+            backdropFilter: 'blur(14px)',
+            WebkitBackdropFilter: 'blur(14px)',
+          }}
+        >
+          <span
+            style={{
+              fontFamily: 'Space Mono, monospace',
+              fontSize: 10,
+              letterSpacing: '0.4em',
+              textTransform: 'uppercase',
+              color: '#00ffcc',
+            }}
+          >
+            {lang === 'fr' ? 'Ouverture de la chambre' : 'Opening the room'}
+          </span>
+        </div>
+      )}
 
       {/* content, one panel per stop */}
       <div className="relative z-10">
