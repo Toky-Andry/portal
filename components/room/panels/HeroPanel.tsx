@@ -41,8 +41,8 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
 
       <p
         style={{
-          fontFamily: 'Space Mono, monospace',
-          fontSize: 10,
+          fontFamily: 'var(--font-mono)',
+          fontSize: 11,
           letterSpacing: '0.42em',
           textTransform: 'uppercase',
           color: '#00ffcc',
@@ -54,7 +54,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
 
       <h1
         style={{
-          fontFamily: 'Cormorant Garamond, serif',
+          fontFamily: 'var(--font-display)',
           fontWeight: 300,
           color: '#f7f7ff',
           fontSize: 'clamp(2rem, min(9vw, 8.5vh), 6rem)',
@@ -67,7 +67,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
       </h1>
       <p
         style={{
-          fontFamily: 'Cormorant Garamond, serif',
+          fontFamily: 'var(--font-display)',
           fontSize: 'clamp(0.9rem, min(2.8vw, 3vh), 1.8rem)',
           letterSpacing: '0.18em',
           color: '#b9bdd4',
@@ -89,7 +89,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
 
       <p
         style={{
-          fontFamily: 'DM Sans, sans-serif',
+          fontFamily: 'var(--font-body)',
           fontSize: '0.92rem',
           color: '#d3d5e6',
           textShadow: '0 2px 20px rgba(0,0,0,0.9)',
@@ -108,8 +108,8 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
             key={o}
             className="inline-flex items-center"
             style={{
-              fontFamily: 'Space Mono, monospace',
-              fontSize: 8,
+              fontFamily: 'var(--font-mono)',
+              fontSize: 11,
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
               padding: '6px 12px',
@@ -131,8 +131,8 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
           download
           className="inline-flex items-center gap-2"
           style={{
-            fontFamily: 'Space Mono, monospace',
-            fontSize: 9,
+            fontFamily: 'var(--font-mono)',
+            fontSize: 11,
             fontWeight: 700,
             letterSpacing: '0.18em',
             textTransform: 'uppercase',
@@ -150,14 +150,14 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
           style={{ background: 'transparent' }}
         >
           <GlobeIcon size={12} className="shrink-0" />
-          <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#8fd8c7' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#8fd8c7' }}>
             {fr ? 'Disponible · Remote' : 'Available · Remote'}
           </span>
         </div>
       </div>
 
       <div className="hero-scroll-hint flex flex-col items-center gap-2" style={{ marginTop: 'clamp(10px, 3vh, 36px)' }}>
-        <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 8, letterSpacing: '0.4em', textTransform: 'uppercase', color: '#8a90ad' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.4em', textTransform: 'uppercase', color: '#8a90ad' }}>
           {fr ? 'Défile pour entrer' : 'Scroll to enter'}
         </span>
         <div className="relative h-9 w-px overflow-hidden" style={{ background: 'rgba(0,255,204,0.12)' }}>

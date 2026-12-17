@@ -81,7 +81,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
           <h2 style={{ ...display, fontSize: 'clamp(1.45rem, 3.1vw, 1.95rem)' }}>{t.h2}</h2>
           <span
             className="cf-badge inline-flex items-center gap-1.5"
-            style={{ ...mono, fontSize: 7.5, padding: '4px 10px', letterSpacing: '0.12em' }}
+            style={{ ...mono, fontSize: 11, padding: '4px 10px', letterSpacing: '0.12em' }}
           >
             <span
               className="flex h-3.5 w-3.5 items-center justify-center rounded-full"
@@ -119,12 +119,12 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
                 {c.icon}
               </span>
               <span className="min-w-0">
-                <span style={{ ...mono, fontSize: 7, color: '#8a90ad', display: 'block', letterSpacing: '0.12em' }}>
+                <span style={{ ...mono, fontSize: 11, color: '#8a90ad', display: 'block', letterSpacing: '0.12em' }}>
                   {c.label}
                 </span>
                 <span
                   className="cf-channel-value block truncate"
-                  style={{ fontFamily: 'DM Sans, sans-serif', fontSize: '0.68rem', color: '#eef0fa' }}
+                  style={{ fontFamily: 'var(--font-body)', fontSize: '0.69rem', color: '#eef0fa' }}
                 >
                   {c.value}
                 </span>
@@ -166,7 +166,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
               className="cf-link mt-6 inline-flex items-center gap-2"
               style={{
                 ...mono,
-                fontSize: 8.5,
+                fontSize: 11,
                 padding: '9px 16px',
                 color: '#eef0fa',
                 border: '1px solid rgba(255,255,255,0.14)',
@@ -234,7 +234,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
               />
               <span
                 className="mt-0.5 block text-right"
-                style={{ ...mono, fontSize: 7.5, color: '#5d6382', letterSpacing: '0.1em' }}
+                style={{ ...mono, fontSize: 11, color: '#5d6382', letterSpacing: '0.1em' }}
               >
                 {form.message.length} / {MAX_MESSAGE}
               </span>
@@ -245,7 +245,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
                 role="alert"
                 style={{
                   ...mono,
-                  fontSize: 8,
+                  fontSize: 11,
                   color: '#ff8080',
                   letterSpacing: '0.06em',
                   borderLeft: '2px solid rgba(255,128,128,0.6)',
@@ -268,8 +268,8 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
                   : 'linear-gradient(120deg, #00ffcc 0%, #46e6cf 55%, #9b5de5 140%)',
                 border: 'none',
                 color: sending ? '#8ff5e4' : '#04120e',
-                fontFamily: 'Space Mono, monospace',
-                fontSize: 9,
+                fontFamily: 'var(--font-mono)',
+                fontSize: 11,
                 fontWeight: 700,
                 letterSpacing: '0.18em',
                 textTransform: 'uppercase',
@@ -286,10 +286,10 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
           className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3"
           style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
         >
-          <span style={{ ...mono, fontSize: 7.5, color: '#5d6382', letterSpacing: '0.1em' }}>
+          <span style={{ ...mono, fontSize: 11, color: '#5d6382', letterSpacing: '0.1em' }}>
             © 2026 Tokiniaina Andriamanantsoa
           </span>
-          <span style={{ ...mono, fontSize: 7.5, color: '#5d6382', letterSpacing: '0.1em' }}>
+          <span style={{ ...mono, fontSize: 11, color: '#5d6382', letterSpacing: '0.1em' }}>
             Next.js · R3F
           </span>
         </div>

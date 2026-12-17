@@ -23,11 +23,11 @@ export default function PersonalPanel({ lang, active }: { lang: Lang; active: bo
             className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full"
             style={{ border: '1px solid rgba(0,255,204,0.3)' }}
           >
-            <Image src="/profile.png" alt="Tokiniaina Andriamanantsoa" fill sizes="64px" style={{ objectFit: 'cover' }} />
+            <Image src="/profile.webp" alt="Tokiniaina Andriamanantsoa" fill sizes="64px" style={{ objectFit: 'cover' }} />
           </div>
           <div>
             <StopLabel index={4} text={fr ? 'À propos' : 'About'} />
-            <p style={{ ...mono, fontSize: 9, color: '#8f95b2' }}>
+            <p style={{ ...mono, fontSize: 11, color: '#8f95b2' }}>
               {fr ? 'Derrière le bureau' : 'Behind the desk'}
             </p>
           </div>
@@ -50,17 +50,17 @@ export default function PersonalPanel({ lang, active }: { lang: Lang; active: bo
           {a.stats.map(stat => (
             <div key={stat.label}>
               <p style={{ ...display, fontSize: 'clamp(1.4rem, 3vw, 1.9rem)', color: '#00ffcc' }}>{stat.number}</p>
-              <p style={{ ...mono, fontSize: 8, color: '#8a90ad', marginTop: 2 }}>{stat.label}</p>
+              <p style={{ ...mono, fontSize: 11, color: '#8a90ad', marginTop: 2 }}>{stat.label}</p>
             </div>
           ))}
         </div>
 
-        <p style={{ ...mono, fontSize: 8, color: '#7f8aa8', marginTop: '1.3rem', marginBottom: 8 }}>
+        <p style={{ ...mono, fontSize: 11, color: '#7f8aa8', marginTop: '1.3rem', marginBottom: 8 }}>
           {fr ? 'Sur le bureau' : 'On the desk'}
         </p>
         <div className="flex flex-wrap gap-1">
           {HOBBIES[lang].map(hobby => (
-            <span key={hobby} style={{ ...TAG_STYLE, fontSize: 8, padding: '2px 8px' }}>{hobby}</span>
+            <span key={hobby} style={{ ...TAG_STYLE, fontSize: 11, padding: '2px 8px' }}>{hobby}</span>
           ))}
         </div>
 
@@ -70,7 +70,7 @@ export default function PersonalPanel({ lang, active }: { lang: Lang; active: bo
           className="mt-5 inline-flex items-center gap-2"
           style={{
             ...mono,
-            fontSize: 9,
+            fontSize: 11,
             color: '#00ffcc',
             border: '1px solid rgba(0,255,204,0.3)',
             padding: '8px 16px',

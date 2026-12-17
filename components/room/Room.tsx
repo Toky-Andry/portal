@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { scrollP, smoothstep } from './config'
 
 /* ---------- helpers ---------- */
 
@@ -352,6 +353,9 @@ function BlinkingCursor() {
   )
 }
 
+// 0 far from the stop, 1 on it. Follows the scroll, so it adds no extra frames.
+const near = (stop: number) => smoothstep(1 - Math.abs(scrollP.value - stop))
+
 const WOOD = '#2a2536'
 const WOOD_DARK = '#1b1826'
 const METAL = '#2b3345'
@@ -360,6 +364,16 @@ const WALL = '#10141d'
 /* ---------- the room ---------- */
 
 export default function Room() {
+  const screenMat = useRef<THREE.MeshBasicMaterial>(null)
+  const phoneMat = useRef<THREE.MeshBasicMaterial>(null)
+  const lamp = useRef<THREE.PointLight>(null)
+
+  useFrame(() => {
+    screenMat.current?.color.setScalar(0.6 + 0.4 * near(1))
+    phoneMat.current?.color.setScalar(0.5 + 0.5 * near(4))
+    if (lamp.current) lamp.current.intensity = 6 + 6 * near(3)
+  })
+
   const screenTexture = useMemo(makeScreenTexture, [])
   const phoneTexture = useMemo(makePhoneTexture, [])
   const posterTexture = useMemo(makePosterTexture, [])
@@ -511,7 +525,7 @@ export default function Room() {
         <mesh position={[0.7, 1.75, -3.055]}>
           <planeGeometry args={[1.6, 0.9]} />
           {screenTexture ? (
-            <meshBasicMaterial map={screenTexture} toneMapped={false} />
+            <meshBasicMaterial ref={screenMat} map={screenTexture} toneMapped={false} />
           ) : (
             <meshBasicMaterial color="#00ffcc" toneMapped={false} />
           )}
@@ -548,7 +562,7 @@ export default function Room() {
             side={THREE.DoubleSide}
           />
         </mesh>
-        <pointLight position={[0, 1.68, 0.16]} intensity={6} distance={4.5} color="#ffb26b" />
+        <pointLight ref={lamp} position={[0, 1.68, 0.16]} intensity={6} distance={4.5} color="#ffb26b" />
       </group>
 
       {/* mug */}
@@ -621,7 +635,7 @@ export default function Room() {
           <mesh position={[0, 0.014, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[0.27, 0.53]} />
             {phoneTexture ? (
-              <meshBasicMaterial map={phoneTexture} toneMapped={false} />
+              <meshBasicMaterial ref={phoneMat} map={phoneTexture} toneMapped={false} />
             ) : (
               <meshLambertMaterial
                 color="#04120f"

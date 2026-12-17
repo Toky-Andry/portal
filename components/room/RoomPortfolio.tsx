@@ -16,6 +16,7 @@ export default function RoomPortfolio() {
   const { lang } = useLangStore()
   const [active, setActive] = useState(0)
   const [webgl, setWebgl] = useState(false)
+  const [flat, setFlat] = useState(false)
   const [ready, setReady] = useState(false)
   const [veilGone, setVeilGone] = useState(false)
   const readyRef = useRef(false)
@@ -47,9 +48,11 @@ export default function RoomPortfolio() {
       const canvas = document.createElement('canvas')
       const ok = !weak && !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
       setWebgl(ok)
+      setFlat(!ok)
       if (!ok) markReady()
     } catch {
       setWebgl(false)
+      setFlat(true)
       markReady()
     }
   }, [markReady])
@@ -110,6 +113,10 @@ export default function RoomPortfolio() {
               'radial-gradient(circle at 22% 58%, rgba(0,255,204,0.10), transparent 45%), radial-gradient(circle at 72% 42%, rgba(155,93,229,0.10), transparent 45%)',
           }}
         />
+        {flat && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src="/room-poster.svg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+        )}
         {webgl && <RoomScene onReady={markReady} />}
         <div
           className="pointer-events-none absolute inset-0"
@@ -133,8 +140,8 @@ export default function RoomPortfolio() {
         >
           <span
             style={{
-              fontFamily: 'Space Mono, monospace',
-              fontSize: 10,
+              fontFamily: 'var(--font-mono)',
+              fontSize: 11,
               letterSpacing: '0.4em',
               textTransform: 'uppercase',
               color: '#00ffcc',
@@ -183,11 +190,11 @@ export default function RoomPortfolio() {
 
       {/* stop counter */}
       <div className="pointer-events-none fixed bottom-5 left-5 z-40 hidden items-center gap-2 md:flex">
-        <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: '0.2em', color: '#00ffcc' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.2em', color: '#00ffcc' }}>
           {String(active + 1).padStart(2, '0')}
         </span>
         <span className="h-px w-6" style={{ background: 'rgba(255,255,255,0.22)' }} />
-        <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 9, letterSpacing: '0.16em', color: '#7f8aa8' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.16em', color: '#7f8aa8' }}>
           {String(STOPS.length).padStart(2, '0')} · {STOPS[active].label[lang === 'fr' ? 0 : 1]}
         </span>
       </div>
@@ -203,7 +210,7 @@ export default function RoomPortfolio() {
           >
             <span
               className="opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-              style={{ fontFamily: 'Space Mono, monospace', fontSize: 8, letterSpacing: '0.16em', textTransform: 'uppercase', color: active === i ? '#00ffcc' : '#8a90ad' }}
+              style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: active === i ? '#00ffcc' : '#8a90ad' }}
             >
               {stop.label[lang === 'fr' ? 0 : 1]}
             </span>

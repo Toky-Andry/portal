@@ -96,19 +96,19 @@ function ProjectModal({
         >
           <div className="min-w-0">
             <div className="mb-1 flex flex-wrap items-center gap-2">
-              <span style={{ ...mono, fontSize: 9, color: project.color }}>{project.id}</span>
-              <span style={{ ...mono, fontSize: 8, color: '#8a90ad', border: '1px solid rgba(255,255,255,0.1)', padding: '2px 6px' }}>
+              <span style={{ ...mono, fontSize: 11, color: project.color }}>{project.id}</span>
+              <span style={{ ...mono, fontSize: 11, color: '#8a90ad', border: '1px solid rgba(255,255,255,0.1)', padding: '2px 6px' }}>
                 {project.category}
               </span>
               {project.inProgress && (
-                <span style={{ ...mono, fontSize: 8, color: '#ff8080', border: '1px solid rgba(255,128,128,0.3)', padding: '2px 6px' }}>
+                <span style={{ ...mono, fontSize: 11, color: '#ff8080', border: '1px solid rgba(255,128,128,0.3)', padding: '2px 6px' }}>
                   {t.inProgress}
                 </span>
               )}
               {project.confidential && (
                 <span
                   className="inline-flex items-center gap-1"
-                  style={{ ...mono, fontSize: 8, color: '#8a90ad', border: '1px solid rgba(255,255,255,0.1)', padding: '2px 6px' }}
+                  style={{ ...mono, fontSize: 11, color: '#8a90ad', border: '1px solid rgba(255,255,255,0.1)', padding: '2px 6px' }}
                 >
                   <LockIcon size={8} />
                   NDA
@@ -159,8 +159,8 @@ function ProjectModal({
                     <span
                       className="truncate"
                       style={{
-                        fontFamily: 'Space Mono, monospace',
-                        fontSize: 8,
+                        fontFamily: 'var(--font-mono)',
+                        fontSize: 11,
                         letterSpacing: '0.06em',
                         color: '#7f8aa8',
                         background: 'rgba(255,255,255,0.04)',
@@ -172,7 +172,7 @@ function ProjectModal({
                     </span>
                     <span
                       aria-live="polite"
-                      style={{ ...mono, fontSize: 8, color: '#5d6382', marginLeft: 'auto', whiteSpace: 'nowrap' }}
+                      style={{ ...mono, fontSize: 11, color: '#5d6382', marginLeft: 'auto', whiteSpace: 'nowrap' }}
                     >
                       {index + 1}/{total}
                     </span>
@@ -262,10 +262,10 @@ function ProjectModal({
                   </span>
                 )}
                 <span style={{ ...display, fontSize: '1.15rem' }}>{project.title}</span>
-                <span style={{ ...mono, fontSize: 9, color: project.color, letterSpacing: '0.16em' }}>
+                <span style={{ ...mono, fontSize: 11, color: project.color, letterSpacing: '0.16em' }}>
                   {fr ? 'Voir le site en ligne' : 'Visit the live site'}
                 </span>
-                <span style={{ ...mono, fontSize: 8, color: '#7f8aa8' }}>{project.live.replace(/^https?:\/\//, '')}</span>
+                <span style={{ ...mono, fontSize: 11, color: '#7f8aa8' }}>{project.live.replace(/^https?:\/\//, '')}</span>
                 </span>
               </a>
             ) : (
@@ -274,7 +274,7 @@ function ProjectModal({
                 style={{ border: '1px dashed rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.015)' }}
               >
                 <ImageIcon size={26} className="opacity-50" />
-                <p style={{ ...mono, fontSize: 9, color: '#7f8aa8', textAlign: 'center', maxWidth: 240, lineHeight: 1.7 }}>
+                <p style={{ ...mono, fontSize: 11, color: '#7f8aa8', textAlign: 'center', maxWidth: 240, lineHeight: 1.7 }}>
                   {t.noShots}
                 </p>
               </div>
@@ -316,17 +316,17 @@ function ProjectModal({
             className="order-2 shrink-0 px-5 pb-6 pt-4 lg:w-[320px] lg:overflow-y-auto lg:border-l lg:px-6 lg:py-6"
             style={{ borderColor: 'rgba(255,255,255,0.07)' }}
           >
-            <p style={{ ...mono, fontSize: 8, color: '#7f8aa8', marginBottom: 8 }}>
+            <p style={{ ...mono, fontSize: 11, color: '#7f8aa8', marginBottom: 8 }}>
               {fr ? 'À propos du projet' : 'About this project'}
             </p>
             <p style={{ ...body, fontSize: '0.82rem' }}>{project.description}</p>
 
             <div className="my-5 h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
 
-            <p style={{ ...mono, fontSize: 8, color: '#7f8aa8', marginBottom: 8 }}>{t.stack}</p>
+            <p style={{ ...mono, fontSize: 11, color: '#7f8aa8', marginBottom: 8 }}>{t.stack}</p>
             <div className="flex flex-wrap gap-1.5">
               {project.tags.map(tag => (
-                <span key={tag} style={{ ...TAG_STYLE, fontSize: 8, padding: '3px 8px', color: '#c6cbe0' }}>
+                <span key={tag} style={{ ...TAG_STYLE, fontSize: 11, padding: '3px 8px', color: '#c6cbe0' }}>
                   {tag}
                 </span>
               ))}
@@ -335,7 +335,7 @@ function ProjectModal({
             {(project.github || project.gitlab || project.live) && (
               <>
                 <div className="my-5 h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
-                <p style={{ ...mono, fontSize: 8, color: '#7f8aa8', marginBottom: 8 }}>{t.links}</p>
+                <p style={{ ...mono, fontSize: 11, color: '#7f8aa8', marginBottom: 8 }}>{t.links}</p>
                 <div className="flex flex-wrap gap-2">
                   {project.live && (
                     <a
@@ -343,7 +343,7 @@ function ProjectModal({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2"
-                      style={{ ...mono, fontSize: 9, color: '#00ffcc', border: '1px solid rgba(0,255,204,0.35)', padding: '7px 12px' }}
+                      style={{ ...mono, fontSize: 11, color: '#00ffcc', border: '1px solid rgba(0,255,204,0.35)', padding: '7px 12px' }}
                     >
                       <GlobeIcon size={12} />
                       {fr ? 'Site en ligne' : 'Live site'}
@@ -356,7 +356,7 @@ function ProjectModal({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2"
-                      style={{ ...mono, fontSize: 9, color: '#e8eaf5', border: '1px solid rgba(255,255,255,0.16)', padding: '7px 12px' }}
+                      style={{ ...mono, fontSize: 11, color: '#e8eaf5', border: '1px solid rgba(255,255,255,0.16)', padding: '7px 12px' }}
                     >
                       <GitHubIcon size={12} />
                       GitHub
@@ -369,7 +369,7 @@ function ProjectModal({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2"
-                      style={{ ...mono, fontSize: 9, color: '#fc8a4e', border: '1px solid rgba(252,109,38,0.35)', padding: '7px 12px' }}
+                      style={{ ...mono, fontSize: 11, color: '#fc8a4e', border: '1px solid rgba(252,109,38,0.35)', padding: '7px 12px' }}
                     >
                       <GitLabIcon size={12} />
                       GitLab
@@ -383,7 +383,7 @@ function ProjectModal({
             {hasImages && (
               <>
                 <div className="my-5 h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
-                <p style={{ ...mono, fontSize: 8, color: '#7f8aa8' }}>
+                <p style={{ ...mono, fontSize: 11, color: '#7f8aa8' }}>
                   {fr ? `${total} captures · flèches pour naviguer` : `${total} screenshots · use arrows`}
                 </p>
               </>
@@ -423,7 +423,7 @@ export default function ProjectsPanel({ lang, active }: { lang: Lang; active: bo
             </div>
             <span
               className="cf-badge inline-flex items-center gap-1.5"
-              style={{ ...mono, fontSize: 7.5, padding: '5px 11px', whiteSpace: 'nowrap', marginTop: 2 }}
+              style={{ ...mono, fontSize: 11, padding: '5px 11px', whiteSpace: 'nowrap', marginTop: 2 }}
             >
               <SparkIcon size={9} />
               {projects.length} {fr ? 'projets' : 'projects'}

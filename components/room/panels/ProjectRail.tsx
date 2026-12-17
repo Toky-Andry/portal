@@ -90,7 +90,7 @@ export default function ProjectRail({
   return (
     <div onClickCapture={e => { if (skipClick.current) { e.stopPropagation(); e.preventDefault(); skipClick.current = false } }}>
       <div className="mb-2 flex items-center justify-between gap-3">
-        <span style={{ ...mono, fontSize: 7.5, color: '#7f8aa8', letterSpacing: '0.14em' }}>
+        <span style={{ ...mono, fontSize: 11, color: '#7f8aa8', letterSpacing: '0.14em' }}>
           {fr ? 'GLISSE POUR TOUT VOIR' : 'SWIPE TO SEE ALL'}
         </span>
         <div className="flex gap-1.5">
@@ -201,7 +201,7 @@ export default function ProjectRail({
                     className="inline-flex items-center gap-1"
                     style={{
                       ...mono,
-                      fontSize: 7,
+                      fontSize: 11,
                       padding: '3px 8px',
                       borderRadius: 999,
                       color: project.color,
@@ -212,12 +212,12 @@ export default function ProjectRail({
                     {project.category}
                   </span>
                   {project.inProgress && (
-                    <span style={{ ...mono, fontSize: 7, color: '#ff9c9c' }}>
+                    <span style={{ ...mono, fontSize: 11, color: '#ff9c9c' }}>
                       {fr ? 'En cours' : 'In progress'}
                     </span>
                   )}
                   {project.confidential && (
-                    <span style={{ ...mono, fontSize: 7, color: '#8f95b2' }}>NDA</span>
+                    <span style={{ ...mono, fontSize: 11, color: '#8f95b2' }}>NDA</span>
                   )}
                 </div>
 
@@ -240,12 +240,12 @@ export default function ProjectRail({
 
                 <div className="flex flex-wrap gap-1">
                   {project.tags.slice(0, 3).map(tag => (
-                    <span key={tag} style={{ ...TAG_STYLE, fontSize: 7, padding: '2px 6px' }}>
+                    <span key={tag} style={{ ...TAG_STYLE, fontSize: 11, padding: '2px 6px' }}>
                       {tag}
                     </span>
                   ))}
                   {extra > 0 && (
-                    <span style={{ ...TAG_STYLE, fontSize: 7, padding: '2px 6px', color: project.color, borderColor: `${project.color}33` }}>
+                    <span style={{ ...TAG_STYLE, fontSize: 11, padding: '2px 6px', color: project.color, borderColor: `${project.color}33` }}>
                       +{extra}
                     </span>
                   )}
@@ -259,7 +259,7 @@ export default function ProjectRail({
                       rel="noopener noreferrer"
                       onClick={e => e.stopPropagation()}
                       className="inline-flex items-center gap-1"
-                      style={{ ...mono, fontSize: 7.5, color: '#00ffcc' }}
+                      style={{ ...mono, fontSize: 11, color: '#00ffcc' }}
                     >
                       <GlobeIcon size={10} />
                       {fr ? 'En ligne' : 'Live'}
@@ -269,7 +269,7 @@ export default function ProjectRail({
                   )}
                   <span
                     className="inline-flex items-center gap-1 transition-transform duration-300 group-hover:translate-x-0.5"
-                    style={{ ...mono, fontSize: 8, color: project.color, whiteSpace: 'nowrap' }}
+                    style={{ ...mono, fontSize: 11, color: project.color, whiteSpace: 'nowrap' }}
                   >
                     {fr ? 'Détails' : 'Details'}
                     <ArrowUpRightIcon size={10} />

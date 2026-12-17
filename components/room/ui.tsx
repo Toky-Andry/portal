@@ -3,22 +3,22 @@
 import type { CSSProperties, ReactNode } from 'react'
 
 export const mono: CSSProperties = {
-  fontFamily: 'Space Mono, monospace',
-  fontSize: 10,
+  fontFamily: 'var(--font-mono)',
+  fontSize: 11,
   letterSpacing: '0.2em',
   textTransform: 'uppercase',
   color: '#7f8aa8',
 }
 
 export const display: CSSProperties = {
-  fontFamily: 'Cormorant Garamond, serif',
+  fontFamily: 'var(--font-display)',
   fontWeight: 300,
   color: '#f2f2fa',
   lineHeight: 1.1,
 }
 
 export const body: CSSProperties = {
-  fontFamily: 'DM Sans, sans-serif',
+  fontFamily: 'var(--font-body)',
   fontSize: '0.86rem',
   lineHeight: 1.7,
   color: '#b9bdd4',
@@ -104,8 +104,8 @@ export function Rich({ text }: { text: string }) {
 }
 
 export const TAG_STYLE: CSSProperties = {
-  fontFamily: 'Space Mono, monospace',
-  fontSize: 9,
+  fontFamily: 'var(--font-mono)',
+  fontSize: 11,
   letterSpacing: '0.08em',
   padding: '3px 9px',
   color: '#9aa1bd',

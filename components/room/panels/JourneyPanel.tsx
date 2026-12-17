@@ -58,7 +58,7 @@ export default function JourneyPanel({ lang, active }: { lang: Lang; active: boo
 
   const tabStyle = (on: boolean) => ({
     ...mono,
-    fontSize: 9,
+    fontSize: 11,
     padding: '6px 14px',
     color: on ? '#00ffcc' : '#7f8aa8',
     border: `1px solid ${on ? 'rgba(0,255,204,0.4)' : 'rgba(255,255,255,0.08)'}`,
@@ -100,15 +100,15 @@ export default function JourneyPanel({ lang, active }: { lang: Lang; active: boo
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <h3 style={{ ...display, fontSize: '1.05rem' }}>{job.role}</h3>
-                  <span style={{ ...mono, fontSize: 8, color: '#8a90ad' }}>{job.period}</span>
+                  <span style={{ ...mono, fontSize: 11, color: '#8a90ad' }}>{job.period}</span>
                 </div>
-                <p style={{ ...mono, fontSize: 9, color: job.color, marginTop: 2 }}>
+                <p style={{ ...mono, fontSize: 11, color: job.color, marginTop: 2 }}>
                   {job.company} · {job.location}
                 </p>
                 <p style={{ ...body, fontSize: '0.75rem', marginTop: 6 }}>{job.description}</p>
                 <div className="mt-2 flex flex-wrap gap-1">
                   {job.tags.map(tag => (
-                    <span key={tag} style={{ ...TAG_STYLE, fontSize: 8, padding: '2px 6px' }}>{tag}</span>
+                    <span key={tag} style={{ ...TAG_STYLE, fontSize: 11, padding: '2px 6px' }}>{tag}</span>
                   ))}
                 </div>
               </div>
@@ -125,7 +125,7 @@ export default function JourneyPanel({ lang, active }: { lang: Lang; active: boo
                     onClick={() => setCategory(i)}
                     style={{
                       ...mono,
-                      fontSize: 9,
+                      fontSize: 11,
                       padding: '4px 10px',
                       color: category === i ? cat.color : '#7f8aa8',
                       border: `1px solid ${category === i ? `${cat.color}66` : 'rgba(255,255,255,0.08)'}`,
@@ -146,7 +146,7 @@ export default function JourneyPanel({ lang, active }: { lang: Lang; active: boo
                 <div key={skill.name}>
                   <div className="mb-1 flex justify-between">
                     <span style={{ ...body, fontSize: '0.78rem', color: '#dcdff0' }}>{skill.name}</span>
-                    <span style={{ ...mono, fontSize: 9, color: activeCat.color }}>{skill.level}%</span>
+                    <span style={{ ...mono, fontSize: 11, color: activeCat.color }}>{skill.level}%</span>
                   </div>
                   <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }}>
                     <div
@@ -162,12 +162,12 @@ export default function JourneyPanel({ lang, active }: { lang: Lang; active: boo
               ))}
             </div>
 
-            <p style={{ ...mono, fontSize: 8, color: '#7f8aa8', marginTop: '1.4rem', marginBottom: 8 }}>
+            <p style={{ ...mono, fontSize: 11, color: '#7f8aa8', marginTop: '1.4rem', marginBottom: 8 }}>
               {sk.others}
             </p>
             <div className="flex flex-wrap gap-1">
               {OTHER_TOOLS.map(tool => (
-                <span key={tool} style={{ ...TAG_STYLE, fontSize: 8, padding: '2px 8px' }}>{tool}</span>
+                <span key={tool} style={{ ...TAG_STYLE, fontSize: 11, padding: '2px 8px' }}>{tool}</span>
               ))}
             </div>
           </div>

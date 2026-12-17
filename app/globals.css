@@ -1,13 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --font-display: 'Cormorant Garamond', serif;
-  --font-body: 'DM Sans', sans-serif;
-  --font-mono: 'Space Mono', monospace;
+  --font-display: var(--f-display), serif;
+  --font-body: var(--f-body), sans-serif;
+  --font-mono: var(--f-mono), monospace;
   --color-void: #0a0a0a;
   --color-teal: #00ffcc;
   --color-violet: #9b5de5;
@@ -105,7 +103,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 10px;
   color: #eef0fa;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'var(--font-body)';
   font-size: 0.79rem;
   line-height: 1.45;
   padding: 8px 11px;
@@ -123,8 +121,8 @@ body {
 
 .cf-label {
   display: block;
-  font-family: 'Space Mono', monospace;
-  font-size: 7.5px;
+  font-family: 'var(--font-mono)';
+  font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #8a90ad;
@@ -273,7 +271,7 @@ body {
   padding: 10px 16px;
   background: #00ffcc;
   color: #04120e;
-  font-family: 'Space Mono', monospace;
+  font-family: 'var(--font-mono)';
   font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;

@@ -92,7 +92,7 @@ export default function Navbar() {
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             style={{
-              color: '#00ffcc', fontFamily: 'Cormorant Garamond, serif',
+              color: '#00ffcc', fontFamily: 'var(--font-display)',
               letterSpacing: '0.3em', fontSize: '0.88rem', fontWeight: 300, flexShrink: 0,
             }}
           >
@@ -111,7 +111,7 @@ export default function Navbar() {
                 <button key={id} onClick={() => scrollTo(id)}
                   aria-current={active ? 'true' : undefined}
                   style={{
-                    fontFamily: 'Space Mono, monospace', fontSize: '10px',
+                    fontFamily: 'var(--font-mono)', fontSize: '11px',
                     letterSpacing: '0.14em', textTransform: 'uppercase',
                     color: active ? '#00ffcc' : '#5a5a7a',
                     transition: 'color 0.3s', position: 'relative',
@@ -149,15 +149,15 @@ export default function Navbar() {
             >
               <div style={{ display:'flex', alignItems:'center', gap:5 }}>
                 <CurrentFlag />
-                <span style={{ fontFamily:'Space Mono,monospace', fontSize:'9px', color:'#00ffcc', letterSpacing:'0.1em' }}>
+                <span style={{ fontFamily:'var(--font-mono)', fontSize:'11px', color:'#00ffcc', letterSpacing:'0.1em' }}>
                   {lang.toUpperCase()}
                 </span>
               </div>
-              <span style={{ color:'rgba(255,255,255,0.12)', fontSize:'10px' }}>|</span>
+              <span style={{ color:'rgba(255,255,255,0.12)', fontSize:'11px' }}>|</span>
               <div style={{ display:'flex', alignItems:'center', gap:5, opacity:0.35, transition:'opacity 0.3s' }}
                 className="group-hover:!opacity-75">
                 <NextFlag />
-                <span style={{ fontFamily:'Space Mono,monospace', fontSize:'9px', color:'#5a5a7a', letterSpacing:'0.1em' }}>
+                <span style={{ fontFamily:'var(--font-mono)', fontSize:'11px', color:'#5a5a7a', letterSpacing:'0.1em' }}>
                   {nextLabel}
                 </span>
               </div>
@@ -169,7 +169,7 @@ export default function Navbar() {
               download
               className="hidden md:flex items-center gap-1"
               style={{
-                fontFamily: 'Space Mono, monospace', fontSize: '10px',
+                fontFamily: 'var(--font-mono)', fontSize: '11px',
                 letterSpacing: '0.14em', textTransform: 'uppercase',
                 color: '#00ffcc', border: '1px solid rgba(0,255,204,0.22)',
                 padding: '6px 13px', transition: 'background 0.3s',
@@ -210,7 +210,7 @@ export default function Navbar() {
         {t.nav.map((label, i) => (
           <button key={NAV_IDS[i]} onClick={() => scrollTo(NAV_IDS[i])}
             style={{
-              fontFamily: 'Cormorant Garamond, serif',
+              fontFamily: 'var(--font-display)',
               fontSize: 'clamp(1.4rem, 6vw, 2.2rem)',
               color: '#e8e8f0', letterSpacing: '0.08em',
               transition: `all 0.4s ${i * 60}ms`,
@@ -237,14 +237,14 @@ export default function Navbar() {
         >
           <div style={{ display:'flex', alignItems:'center', gap:8 }}>
             <CurrentFlag />
-            <span style={{ color:'#00ffcc', fontFamily:'Space Mono,monospace', fontSize:'10px', letterSpacing:'0.15em' }}>
+            <span style={{ color:'#00ffcc', fontFamily:'var(--font-mono)', fontSize:'11px', letterSpacing:'0.15em' }}>
               {lang.toUpperCase()}
             </span>
           </div>
           <span style={{ color:'#3a3a5a', fontSize:'12px' }}>→</span>
           <div style={{ display:'flex', alignItems:'center', gap:8, opacity:0.45 }}>
             <NextFlag />
-            <span style={{ color:'#888', fontFamily:'Space Mono,monospace', fontSize:'10px', letterSpacing:'0.15em' }}>
+            <span style={{ color:'#888', fontFamily:'var(--font-mono)', fontSize:'11px', letterSpacing:'0.15em' }}>
               {nextLabel}
             </span>
           </div>
@@ -255,7 +255,7 @@ export default function Navbar() {
           href={cvFile}
           download
           style={{
-            fontFamily: 'Space Mono,monospace', fontSize: '11px',
+            fontFamily: 'var(--font-mono)', fontSize: '11px',
             letterSpacing: '0.14em', textTransform: 'uppercase',
             color: '#00ffcc', border: '1px solid rgba(0,255,204,0.22)',
             padding: '10px 24px',

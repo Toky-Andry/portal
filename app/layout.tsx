@@ -1,7 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { Cormorant_Garamond, DM_Sans, Space_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import Navbar from '@/components/ui/Navbar'
+
+const display = Cormorant_Garamond({ subsets: ['latin'], weight: ['300', '400', '600'], variable: '--f-display', display: 'swap' })
+const sans = DM_Sans({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--f-body', display: 'swap' })
+const mono = Space_Mono({ subsets: ['latin'], weight: ['400', '700'], variable: '--f-mono', display: 'swap' })
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 const title = 'Tokiniaina Andriamanantsoa — Fullstack Developer'
@@ -53,10 +58,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <meta name="google-site-verification" content="IM3hp7KhQmSwhe6ljw1dtWqJ1aCx6LCM_ejsbUA3f7U" />
         <script
           type="application/ld+json"
