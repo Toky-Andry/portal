@@ -60,11 +60,9 @@ export function PanelCard({
       <div
         className="relative overflow-hidden"
         style={{
-          background: 'linear-gradient(160deg, rgba(12,15,24,0.88), rgba(6,8,13,0.84))',
+          background: 'linear-gradient(160deg, rgba(12,15,24,0.95), rgba(6,8,13,0.94))',
           border: '1px solid rgba(255,255,255,0.08)',
           boxShadow: '0 40px 100px rgba(0,0,0,0.55)',
-          backdropFilter: 'blur(16px)',
-          WebkitBackdropFilter: 'blur(16px)',
         }}
       >
         <span

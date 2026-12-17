@@ -70,7 +70,7 @@ function ProjectModal({
   return (
     <div
       className="fixed inset-0 z-[80] flex items-stretch justify-center sm:items-center sm:p-6"
-      style={{ background: 'rgba(3,4,8,0.86)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}
+      style={{ background: 'rgba(3,4,8,0.97)' }}
       onClick={onClose}
       role="dialog"
       aria-modal="true"

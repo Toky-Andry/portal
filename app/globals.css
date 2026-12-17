@@ -229,9 +229,7 @@ body {
 }
 
 .glass {
-  background: rgba(255,255,255,0.02);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(10,12,18,0.9);
   border: 1px solid rgba(255,255,255,0.05);
 }
 

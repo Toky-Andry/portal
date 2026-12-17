@@ -18,7 +18,6 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background: 'radial-gradient(ellipse at 50% 50%, rgba(3,5,9,0.9) 20%, rgba(3,5,9,0) 72%)',
-          filter: 'blur(2px)',
         }}
       />
 

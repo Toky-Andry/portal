@@ -1,7 +1,6 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLangStore } from '@/store/useLangStore'
 import { STOPS, scrollP } from './config'
 import HeroPanel from './panels/HeroPanel'
@@ -10,50 +9,11 @@ import JourneyPanel from './panels/JourneyPanel'
 import PersonalPanel from './panels/PersonalPanel'
 import ContactPanel from './panels/ContactPanel'
 
-const RoomScene = dynamic(() => import('./RoomScene'), { ssr: false })
-
 export default function RoomPortfolio() {
   const { lang } = useLangStore()
   const [active, setActive] = useState(0)
-  const [ready, setReady] = useState(false)
-  const [webgl, setWebgl] = useState(true)
 
   // Keep the page language in sync with the toggle.
-  useEffect(() => {
-    document.documentElement.lang = lang
-  }, [lang])
-  const readyRef = useRef(false)
-
-  const markReady = useCallback(() => {
-    if (readyRef.current) return
-    readyRef.current = true
-    setReady(true)
-  }, [])
-
-  // If WebGL never starts, do not block the page.
-  useEffect(() => {
-    const timer = window.setTimeout(markReady, 4000)
-    return () => window.clearTimeout(timer)
-  }, [markReady])
-
-  // Old PC, old phone, save-data or no WebGL: keep the content, drop the 3D.
-  // This avoids downloading the heavy 3D library on weak devices.
-  useEffect(() => {
-    try {
-      const coarse = window.matchMedia('(pointer: coarse)').matches
-      const cores = navigator.hardwareConcurrency || 8
-      const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-      const weak = coarse || cores <= 4 || conn?.saveData === true
-      const canvas = document.createElement('canvas')
-      const ok = !weak && !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
-      setWebgl(ok)
-      if (!ok) markReady()
-    } catch {
-      setWebgl(false)
-      markReady()
-    }
-  }, [markReady])
-
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
@@ -102,27 +62,18 @@ export default function RoomPortfolio() {
 
   return (
     <div className="relative">
-      {/* fixed 3D layer */}
+      {/* light background, no 3D and no animation */}
       <div
         className="fixed inset-0 z-0"
-        style={{ background: 'radial-gradient(ellipse at 50% 32%, #0e2030 0%, #05060a 68%)' }}
+        style={{ background: 'radial-gradient(ellipse at 50% 30%, #12283c 0%, #080b12 55%, #05060a 100%)' }}
       >
-        {webgl ? (
-          <RoomScene onReady={markReady} />
-        ) : (
-          <div
-            className="absolute inset-0"
-            style={{ background: 'radial-gradient(ellipse at 50% 30%, #16324a 0%, #080b12 55%, #05060a 100%)' }}
-          >
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  'radial-gradient(circle at 22% 58%, rgba(0,255,204,0.12), transparent 45%), radial-gradient(circle at 72% 42%, rgba(155,93,229,0.12), transparent 45%)',
-              }}
-            />
-          </div>
-        )}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 22% 58%, rgba(0,255,204,0.10), transparent 45%), radial-gradient(circle at 72% 42%, rgba(155,93,229,0.10), transparent 45%)',
+          }}
+        />
         <div
           className="pointer-events-none absolute inset-0"
           style={{
@@ -132,19 +83,7 @@ export default function RoomPortfolio() {
         />
       </div>
 
-      {/* loading veil */}
-      <div
-        className={`pointer-events-none fixed inset-0 z-30 flex items-center justify-center transition-opacity duration-700 ${
-          ready ? 'opacity-0' : 'opacity-100'
-        }`}
-        style={{ background: '#05060a' }}
-      >
-        <span style={{ fontFamily: 'Space Mono, monospace', fontSize: 10, letterSpacing: '0.4em', textTransform: 'uppercase', color: '#00ffcc' }}>
-          {lang === 'fr' ? 'Ouverture de la chambre' : 'Opening the room'}
-        </span>
-      </div>
-
-      {/* content, one panel per camera stop */}
+      {/* content, one panel per stop */}
       <div className="relative z-10">
         {STOPS.map((stop, i) => (
           <section
@@ -211,7 +150,7 @@ export default function RoomPortfolio() {
               style={{
                 background: active === i ? '#00ffcc' : 'rgba(255,255,255,0.28)',
                 boxShadow: active === i ? '0 0 10px #00ffcc' : 'none',
-                transition: 'all 0.3s',
+                transition: 'background 0.3s',
               }}
             />
           </button>

@@ -39,7 +39,9 @@ export default function Navbar() {
   const cvLabel = lang === 'fr' ? 'CV FR' : 'CV EN'
 
   useEffect(() => {
-    const onScroll = () => {
+    let raf = 0
+    const update = () => {
+      raf = 0
       setScrolled(window.scrollY > 50)
       const found = NAV_IDS.find(id => {
         const el = document.getElementById(id)
@@ -47,10 +49,17 @@ export default function Navbar() {
         const r = el.getBoundingClientRect()
         return r.top <= 100 && r.bottom >= 100
       })
-      if (found) setActiveSection(found)
+      if (found) setActiveSection(prev => (prev === found ? prev : found))
     }
-    window.addEventListener('scroll', onScroll)
-    return () => window.removeEventListener('scroll', onScroll)
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (raf) window.cancelAnimationFrame(raf)
+    }
   }, [])
 
   // Keep the page language correct for screen readers.
@@ -73,8 +82,7 @@ export default function Navbar() {
         className="fixed top-0 left-0 right-0 z-50 transition-all duration-500"
         style={{
           padding: scrolled ? '10px 0' : '18px 0',
-          background: scrolled ? 'rgba(10,10,10,0.97)' : 'rgba(10,10,10,0.55)',
-          backdropFilter: 'blur(20px)',
+          background: scrolled ? 'rgba(8,9,13,0.98)' : 'rgba(8,9,13,0.92)',
           borderBottom: scrolled ? '1px solid rgba(255,255,255,0.05)' : 'none',
         }}
       >
@@ -193,7 +201,7 @@ export default function Navbar() {
         id="mobile-menu"
         className="fixed inset-0 z-40 md:hidden flex flex-col items-center justify-center gap-8 transition-all duration-500"
         style={{
-          background: 'rgba(8,8,12,0.98)', backdropFilter: 'blur(20px)',
+          background: 'rgba(8,8,12,0.98)',
           opacity: menuOpen ? 1 : 0,
           pointerEvents: menuOpen ? 'auto' : 'none',
           visibility: menuOpen ? 'visible' : 'hidden',
