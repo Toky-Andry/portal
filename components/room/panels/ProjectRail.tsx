@@ -212,7 +212,7 @@ export default function ProjectRail({
                     {project.category}
                   </span>
                   {project.inProgress && (
-                    <span style={{ ...mono, fontSize: 11, color: '#ff9c9c' }}>
+                    <span style={{ ...mono, fontSize: 11, color: '#ffb454' }}>
                       {fr ? 'En cours' : 'In progress'}
                     </span>
                   )}
@@ -259,7 +259,7 @@ export default function ProjectRail({
                       rel="noopener noreferrer"
                       onClick={e => e.stopPropagation()}
                       className="inline-flex items-center gap-1"
-                      style={{ ...mono, fontSize: 11, color: '#00ffcc' }}
+                      style={{ ...mono, fontSize: 11, color: '#ffb454' }}
                     >
                       <GlobeIcon size={10} />
                       {fr ? 'En ligne' : 'Live'}
@@ -292,7 +292,7 @@ export default function ProjectRail({
           className="h-full"
           style={{
             width: `${Math.max(12, state.progress * 100)}%`,
-            background: 'linear-gradient(90deg, #00ffcc, #7d5cf0)',
+            background: 'linear-gradient(90deg, #ffb454, #ffb454)',
             transition: 'width .2s linear',
             opacity: 0.7,
           }}

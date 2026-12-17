@@ -101,7 +101,7 @@ function ProjectModal({
                 {project.category}
               </span>
               {project.inProgress && (
-                <span style={{ ...mono, fontSize: 11, color: '#ff8080', border: '1px solid rgba(255,128,128,0.3)', padding: '2px 6px' }}>
+                <span style={{ ...mono, fontSize: 11, color: '#ffb454', border: '1px solid rgba(255,180,84,0.3)', padding: '2px 6px' }}>
                   {t.inProgress}
                 </span>
               )}
@@ -152,9 +152,9 @@ function ProjectModal({
                     style={{ background: '#0f141f', borderBottom: '1px solid rgba(255,255,255,0.06)' }}
                   >
                     <span className="flex gap-1.5">
-                      <span className="block h-2 w-2 rounded-full" style={{ background: '#ff5f57', opacity: 0.75 }} />
-                      <span className="block h-2 w-2 rounded-full" style={{ background: '#febc2e', opacity: 0.75 }} />
-                      <span className="block h-2 w-2 rounded-full" style={{ background: '#28c840', opacity: 0.75 }} />
+                      <span className="block h-2 w-2 rounded-full" style={{ background: '#ffb454', opacity: 0.75 }} />
+                      <span className="block h-2 w-2 rounded-full" style={{ background: '#ffb454', opacity: 0.75 }} />
+                      <span className="block h-2 w-2 rounded-full" style={{ background: '#ffb454', opacity: 0.75 }} />
                     </span>
                     <span
                       className="truncate"
@@ -343,7 +343,7 @@ function ProjectModal({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2"
-                      style={{ ...mono, fontSize: 11, color: '#00ffcc', border: '1px solid rgba(0,255,204,0.35)', padding: '7px 12px' }}
+                      style={{ ...mono, fontSize: 11, color: '#ffb454', border: '1px solid rgba(255,180,84,0.35)', padding: '7px 12px' }}
                     >
                       <GlobeIcon size={12} />
                       {fr ? 'Site en ligne' : 'Live site'}
@@ -369,7 +369,7 @@ function ProjectModal({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2"
-                      style={{ ...mono, fontSize: 11, color: '#fc8a4e', border: '1px solid rgba(252,109,38,0.35)', padding: '7px 12px' }}
+                      style={{ ...mono, fontSize: 11, color: '#ffb454', border: '1px solid rgba(255,180,84,0.35)', padding: '7px 12px' }}
                     >
                       <GitLabIcon size={12} />
                       GitLab

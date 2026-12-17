@@ -14,38 +14,38 @@ function makeScreenTexture() {
   const g = canvas.getContext('2d')
   if (!g) return null
 
-  g.fillStyle = '#04100d'
+  g.fillStyle = '#0b0e14'
   g.fillRect(0, 0, 640, 400)
 
-  g.fillStyle = '#071d18'
+  g.fillStyle = '#151a24'
   g.fillRect(0, 0, 640, 32)
-  g.fillStyle = '#0a2e26'
+  g.fillStyle = '#232a38'
   g.fillRect(0, 33, 640, 1)
 
   g.font = 'bold 14px monospace'
-  g.fillStyle = '#00ffcc'
+  g.fillStyle = '#ffb454'
   g.fillText('~/clickman-portfolio', 14, 22)
-  g.fillStyle = '#4a6b62'
+  g.fillStyle = '#6b7080'
   g.fillText('zsh', 560, 22)
 
   const lines: Array<[string, number, string]> = [
-    ['const', 16, '#9b5de5'],
-    ['developer', 70, '#00ffcc'],
+    ['const', 16, '#6c8fd6'],
+    ['developer', 70, '#ffb454'],
     ['= {', 148, '#8fa3b8'],
     ['name:', 40, '#7a8aa8'],
     ["'Tokiniaina'", 70, '#ffd93d'],
     ['stack:', 48, '#7a8aa8'],
     ["'React / Node'", 104, '#ffd93d'],
-    ['build: (idea) => code', 210, '#00ffcc'],
+    ['build: (idea) => code', 210, '#ffb454'],
     ['deploy(portfolio)', 160, '#8fa3b8'],
-    ['✓ ready in 1.2s', 130, '#5eead4'],
+    ['✓ ready in 1.2s', 130, '#ffd08a'],
     ['GET /projects 200', 150, '#7a8aa8'],
     ['GET /contact  200', 150, '#7a8aa8'],
   ]
 
   let y = 68
   lines.forEach(([text, x, color], i) => {
-    g.fillStyle = '#0b231d'
+    g.fillStyle = '#3a4254'
     g.font = '12px monospace'
     g.fillText(String(i + 1).padStart(2, '0'), 10, y)
     g.fillStyle = color
@@ -55,7 +55,7 @@ function makeScreenTexture() {
   })
 
   // soft glow bars, like a live dashboard
-  g.fillStyle = 'rgba(0,255,204,0.16)'
+  g.fillStyle = 'rgba(255,180,84,0.16)'
   g.fillRect(360, 300, 120, 6)
   g.fillRect(360, 316, 200, 6)
   g.fillRect(360, 332, 70, 6)
@@ -74,21 +74,21 @@ function makePhoneTexture() {
   if (!g) return null
 
   const bg = g.createLinearGradient(0, 0, 0, 576)
-  bg.addColorStop(0, '#08201b')
-  bg.addColorStop(1, '#04100d')
+  bg.addColorStop(0, '#171c28')
+  bg.addColorStop(1, '#0b0e14')
   g.fillStyle = bg
   g.fillRect(0, 0, 288, 576)
 
-  g.fillStyle = '#8fd8c7'
+  g.fillStyle = '#e8c9a0'
   g.font = '11px monospace'
   g.fillText('9:41', 22, 34)
 
   g.beginPath()
   g.arc(144, 150, 42, 0, Math.PI * 2)
-  g.strokeStyle = 'rgba(0,255,204,0.55)'
+  g.strokeStyle = 'rgba(255,180,84,0.55)'
   g.lineWidth = 2
   g.stroke()
-  g.fillStyle = 'rgba(0,255,204,0.12)'
+  g.fillStyle = 'rgba(255,180,84,0.12)'
   g.fill()
 
   g.textAlign = 'center'
@@ -96,28 +96,28 @@ function makePhoneTexture() {
   g.font = 'bold 20px serif'
   g.fillText('Tokiniaina', 144, 232)
 
-  g.fillStyle = '#7fb3a8'
+  g.fillStyle = '#c2a889'
   g.font = '10px monospace'
   g.fillText('FULLSTACK DEVELOPER', 144, 254)
 
-  g.strokeStyle = 'rgba(0,255,204,0.35)'
+  g.strokeStyle = 'rgba(255,180,84,0.35)'
   g.lineWidth = 1
   g.strokeRect(66, 288, 156, 34)
-  g.fillStyle = '#00ffcc'
+  g.fillStyle = '#ffb454'
   g.font = '9px monospace'
   g.fillText('AVAILABLE · REMOTE', 144, 309)
 
   g.fillStyle = 'rgba(255,255,255,0.06)'
   g.fillRect(32, 352, 224, 1)
 
-  g.fillStyle = '#9fb8b2'
+  g.fillStyle = '#b8b4aa'
   g.font = '10px monospace'
   g.fillText('itclickmantoky@gmail.com', 144, 388)
   g.fillText('github.com/Toky-Andry', 144, 412)
 
-  g.fillStyle = '#00ffcc'
+  g.fillStyle = '#ffb454'
   g.fillRect(32, 452, 224, 40)
-  g.fillStyle = '#04100d'
+  g.fillStyle = '#0b0e14'
   g.font = 'bold 10px monospace'
   g.fillText('SAY HELLO', 144, 477)
 
@@ -133,22 +133,22 @@ function makePosterTexture() {
   const g = canvas.getContext('2d')
   if (!g) return null
 
-  g.fillStyle = '#08151a'
+  g.fillStyle = '#10151f'
   g.fillRect(0, 0, 360, 500)
 
-  g.strokeStyle = 'rgba(0,255,204,0.35)'
+  g.strokeStyle = 'rgba(255,180,84,0.35)'
   g.lineWidth = 1
   for (let i = 0; i < 7; i++) {
     g.beginPath()
     g.arc(180, 250, 40 + i * 26, 0, Math.PI * 2)
     g.stroke()
   }
-  g.fillStyle = '#00ffcc'
+  g.fillStyle = '#ffb454'
   g.beginPath()
   g.arc(180, 250, 6, 0, Math.PI * 2)
   g.fill()
 
-  g.fillStyle = 'rgba(0,255,204,0.5)'
+  g.fillStyle = 'rgba(255,180,84,0.5)'
   g.font = '11px monospace'
   g.textAlign = 'center'
   g.fillText('S T A Y   C U R I O U S', 180, 468)
@@ -227,6 +227,31 @@ function Books({ books }: { books: Array<{ pos: [number, number, number]; size: 
   )
 }
 
+// Fairy lights on the back wall: one draw call, no extra light source.
+function Garland() {
+  const ref = useRef<THREE.InstancedMesh>(null)
+
+  useLayoutEffect(() => {
+    const mesh = ref.current
+    if (!mesh) return
+    const item = new THREE.Object3D()
+    for (let i = 0; i < 24; i++) {
+      item.position.set(-2.1 + i * 0.18, 3.45 - Math.abs(Math.sin((i / 23) * Math.PI * 3)) * 0.18, -4.12)
+      item.updateMatrix()
+      mesh.setMatrixAt(i, item.matrix)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.computeBoundingSphere()
+  }, [])
+
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, 24]}>
+      <sphereGeometry args={[0.028, 8, 6]} />
+      <meshBasicMaterial color="#ffd27a" toneMapped={false} />
+    </instancedMesh>
+  )
+}
+
 function makeFloorTexture() {
   const canvas = document.createElement('canvas')
   canvas.width = 512
@@ -282,7 +307,7 @@ function makeRugTexture() {
 
   g.fillStyle = '#33436a'
   g.fillRect(0, 0, 256, 256)
-  g.strokeStyle = 'rgba(0,255,204,0.3)'
+  g.strokeStyle = 'rgba(255,180,84,0.3)'
   g.lineWidth = 2
   g.strokeRect(12, 12, 232, 232)
 
@@ -348,7 +373,7 @@ function BlinkingCursor() {
   return (
     <mesh position={[0.12, 1.37, -3.05]}>
       <planeGeometry args={[0.03, 0.06]} />
-      <meshBasicMaterial ref={material} color="#00ffcc" transparent toneMapped={false} />
+      <meshBasicMaterial ref={material} color="#ffb454" transparent toneMapped={false} />
     </mesh>
   )
 }
@@ -356,8 +381,8 @@ function BlinkingCursor() {
 // 0 far from the stop, 1 on it. Follows the scroll, so it adds no extra frames.
 const near = (stop: number) => smoothstep(1 - Math.abs(scrollP.value - stop))
 
-const WOOD = '#2a2536'
-const WOOD_DARK = '#1b1826'
+const WOOD = '#6e4a32'
+const WOOD_DARK = '#4a3122'
 const METAL = '#2b3345'
 const WALL = '#10141d'
 
@@ -399,7 +424,7 @@ export default function Room() {
       seed = (seed * 16807) % 2147483647
       return seed / 2147483647
     }
-    const palette = ['#2f5f55', '#5c4a72', '#8a7a4a', '#7a4a4a', '#3d4f70', '#a8adb8']
+    const palette = ['#3f7f6a', '#7a5a99', '#c99a3f', '#b04f45', '#4a6fa5', '#a8adb8']
     const rows = [1.24, 1.94]
     const out: Array<{ pos: [number, number, number]; size: [number, number, number]; color: string }> = []
 
@@ -428,7 +453,7 @@ export default function Room() {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
         <planeGeometry args={[26, 26]} />
         {floorTexture ? (
-          <meshLambertMaterial map={floorTexture} color="#9aa4be" />
+          <meshLambertMaterial map={floorTexture} color="#c9a98c" />
         ) : (
           <meshLambertMaterial color="#0b0e15" />
         )}
@@ -473,7 +498,7 @@ export default function Room() {
           {posterTexture ? (
             <meshBasicMaterial map={posterTexture} toneMapped={false} />
           ) : (
-            <meshLambertMaterial color="#07120f" emissive="#00ffcc" emissiveIntensity={0.2} />
+            <meshLambertMaterial color="#0b0e14" emissive="#ffb454" emissiveIntensity={0.2} />
           )}
         </mesh>
       </group>
@@ -505,7 +530,7 @@ export default function Room() {
       {/* desk edge light strip */}
       <mesh position={[0.2, 1.0, -1.94]}>
         <boxGeometry args={[5.2, 0.015, 0.02]} />
-        <meshLambertMaterial color="#04080a" emissive="#00ffcc" emissiveIntensity={1.4} />
+        <meshLambertMaterial color="#04080a" emissive="#ffb454" emissiveIntensity={1.4} />
       </mesh>
 
       {/* ---------- monitor ---------- */}
@@ -527,7 +552,7 @@ export default function Room() {
           {screenTexture ? (
             <meshBasicMaterial ref={screenMat} map={screenTexture} toneMapped={false} />
           ) : (
-            <meshBasicMaterial color="#00ffcc" toneMapped={false} />
+            <meshBasicMaterial color="#ffb454" toneMapped={false} />
           )}
         </mesh>
         <BlinkingCursor />
@@ -596,6 +621,7 @@ export default function Room() {
       </mesh>
 
       <Books books={books} />
+      <Garland />
 
       {/* ---------- chair ---------- */}
       <group position={[0.7, 0, -1.3]}>
@@ -638,8 +664,8 @@ export default function Room() {
               <meshBasicMaterial ref={phoneMat} map={phoneTexture} toneMapped={false} />
             ) : (
               <meshLambertMaterial
-                color="#04120f"
-                emissive="#00ffcc"
+                color="#0b0e14"
+                emissive="#ffb454"
                 emissiveIntensity={0.6}
               />
             )}
@@ -655,7 +681,7 @@ export default function Room() {
         </mesh>
         <mesh position={[0, 0, 0.012]}>
           <ringGeometry args={[0.25, 0.265, 40]} />
-          <meshLambertMaterial color="#3b465e" emissive="#00ffcc" emissiveIntensity={0.12} />
+          <meshLambertMaterial color="#3b465e" emissive="#ffb454" emissiveIntensity={0.12} />
         </mesh>
         <mesh position={[0.02, 0.07, 0.015]}>
           <boxGeometry args={[0.008, 0.15, 0.004]} />
@@ -663,7 +689,7 @@ export default function Room() {
         </mesh>
         <mesh position={[0.07, 0.02, 0.016]} rotation={[0, 0, -1.1]}>
           <boxGeometry args={[0.006, 0.11, 0.004]} />
-          <meshLambertMaterial color="#00ffcc" emissive="#00ffcc" emissiveIntensity={0.4} />
+          <meshLambertMaterial color="#ffb454" emissive="#ffb454" emissiveIntensity={0.4} />
         </mesh>
       </group>
 
@@ -685,7 +711,7 @@ export default function Room() {
         ].map(([x, y, z, rx, h, rz], i) => (
           <mesh key={i} position={[x, y, z]} rotation={[rx, 0, rz]}>
             <coneGeometry args={[0.11, h, 6]} />
-            <meshLambertMaterial color={i % 2 ? '#27564a' : '#1f4a41'} />
+            <meshLambertMaterial color={i % 2 ? '#4f8a4c' : '#35703f'} />
           </mesh>
         ))}
       </group>
@@ -702,16 +728,16 @@ export default function Room() {
         </mesh>
         <mesh position={[-0.14, 0.02, 0.16]} rotation={[0, 0.3, 0]}>
           <boxGeometry args={[0.06, 0.008, 0.06]} />
-          <meshLambertMaterial color="#00b38a" emissive="#00ffcc" emissiveIntensity={0.25} />
+          <meshLambertMaterial color="#e0913a" emissive="#ffb454" emissiveIntensity={0.25} />
         </mesh>
       </group>
 
       {/* ---------- lights ---------- */}
-      <ambientLight intensity={1.25} color="#8492c8" />
-      <hemisphereLight args={['#33496e', '#0a0c12', 1]} />
+      <ambientLight intensity={2.4} color="#8492c8" />
+      <hemisphereLight args={['#8fa6d0', '#3a2c22', 1.6]} />
 
-      <directionalLight position={[4.5, 7, 5]} intensity={2.3} color="#c3dbff" />
-      <pointLight position={[0.7, 1.8, -2.7]} intensity={5} distance={5} color="#00ffcc" />
+      <directionalLight position={[4.5, 7, 5]} intensity={3.2} color="#c3dbff" />
+      <pointLight position={[0.7, 1.8, -2.7]} intensity={5} distance={5} color="#ffb454" />
 
       <Dust />
     </group>

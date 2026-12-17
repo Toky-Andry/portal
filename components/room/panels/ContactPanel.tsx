@@ -52,7 +52,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
       value: 'itclickmantoky',
       icon: <MailIcon size={16} />,
       external: false,
-      tone: '#00ffcc',
+      tone: '#ffb454',
     },
     {
       href: 'https://wa.me/261329320985',
@@ -60,7 +60,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
       value: '+261 32 93 209 85',
       icon: <WhatsAppIcon size={16} />,
       external: true,
-      tone: '#25d366',
+      tone: '#ffb454',
     },
     {
       href: 'https://github.com/Toky-Andry',
@@ -85,7 +85,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
           >
             <span
               className="flex h-3.5 w-3.5 items-center justify-center rounded-full"
-              style={{ background: '#00ffcc', color: '#04120e', boxShadow: '0 0 10px rgba(0,255,204,0.45)' }}
+              style={{ background: '#ffb454', color: '#14100a', boxShadow: '0 0 10px rgba(255,180,84,0.45)' }}
             >
               <CheckIcon size={8} />
             </span>
@@ -139,17 +139,17 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
             className="flex flex-col items-center justify-center px-5 py-7 text-center"
             style={{
               borderRadius: 20,
-              border: '1px solid rgba(0,255,204,0.22)',
+              border: '1px solid rgba(255,180,84,0.22)',
               background:
-                'radial-gradient(ellipse at 50% 0%, rgba(0,255,204,0.1), rgba(0,255,204,0.02) 60%, transparent 100%)',
+                'radial-gradient(ellipse at 50% 0%, rgba(255,180,84,0.1), rgba(255,180,84,0.02) 60%, transparent 100%)',
             }}
           >
             <svg width="46" height="46" viewBox="0 0 52 52" fill="none" aria-hidden>
-              <circle cx="26" cy="26" r="24" stroke="rgba(0,255,204,0.35)" strokeWidth="1" />
-              <circle cx="26" cy="26" r="19" fill="rgba(0,255,204,0.08)" />
+              <circle cx="26" cy="26" r="24" stroke="rgba(255,180,84,0.35)" strokeWidth="1" />
+              <circle cx="26" cy="26" r="19" fill="rgba(255,180,84,0.08)" />
               <path
                 d="M17 26.5l6 6 12-13"
-                stroke="#00ffcc"
+                stroke="#ffb454"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -246,9 +246,9 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
                 style={{
                   ...mono,
                   fontSize: 11,
-                  color: '#ff8080',
+                  color: '#ffb454',
                   letterSpacing: '0.06em',
-                  borderLeft: '2px solid rgba(255,128,128,0.6)',
+                  borderLeft: '2px solid rgba(255,180,84,0.6)',
                   paddingLeft: 8,
                 }}
               >
@@ -264,10 +264,10 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
                 padding: '10px 22px',
                 borderRadius: 999,
                 background: sending
-                  ? 'rgba(0,255,204,0.16)'
-                  : 'linear-gradient(120deg, #00ffcc 0%, #46e6cf 55%, #9b5de5 140%)',
+                  ? 'rgba(255,180,84,0.16)'
+                  : 'linear-gradient(120deg, #ffb454 0%, #ffb454 55%, #ffb454 140%)',
                 border: 'none',
-                color: sending ? '#8ff5e4' : '#04120e',
+                color: sending ? '#ffb454' : '#14100a',
                 fontFamily: 'var(--font-mono)',
                 fontSize: 11,
                 fontWeight: 700,

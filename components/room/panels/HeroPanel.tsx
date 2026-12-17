@@ -33,8 +33,8 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
           style={{
             width: 'clamp(64px, min(18vw, 13vh), 128px)',
             height: 'clamp(64px, min(18vw, 13vh), 128px)',
-            border: '1px solid rgba(0,255,204,0.35)',
-            boxShadow: '0 0 0 4px rgba(3,5,9,0.55), 0 0 40px rgba(0,255,204,0.18), 0 8px 30px rgba(0,0,0,0.6)',
+            border: '1px solid rgba(255,180,84,0.35)',
+            boxShadow: '0 0 0 4px rgba(3,5,9,0.55), 0 0 40px rgba(255,180,84,0.18), 0 8px 30px rgba(0,0,0,0.6)',
           }}
         />
       </div>
@@ -45,7 +45,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
           fontSize: 11,
           letterSpacing: '0.42em',
           textTransform: 'uppercase',
-          color: '#00ffcc',
+          color: '#ffb454',
           marginBottom: 'clamp(6px, 1.6vh, 18px)',
         }}
       >
@@ -60,7 +60,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
           fontSize: 'clamp(2rem, min(9vw, 8.5vh), 6rem)',
           letterSpacing: '0.06em',
           lineHeight: 0.98,
-          textShadow: '0 0 90px rgba(0,255,204,0.18), 0 2px 40px rgba(0,0,0,0.7)',
+          textShadow: '0 0 90px rgba(255,180,84,0.18), 0 2px 40px rgba(0,0,0,0.7)',
         }}
       >
         Tokiniaina
@@ -70,7 +70,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
           fontFamily: 'var(--font-display)',
           fontSize: 'clamp(0.9rem, min(2.8vw, 3vh), 1.8rem)',
           letterSpacing: '0.18em',
-          color: '#b9bdd4',
+          color: '#bfc0c4',
           marginTop: 6,
           textShadow: '0 2px 24px rgba(0,0,0,0.9)',
         }}
@@ -83,7 +83,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
         style={{
           marginTop: 'clamp(8px, 2vh, 20px)',
           marginBottom: 'clamp(8px, 2vh, 20px)',
-          background: 'linear-gradient(90deg, transparent, #00ffcc, transparent)',
+          background: 'linear-gradient(90deg, transparent, #ffb454, transparent)',
         }}
       />
 
@@ -114,9 +114,9 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
               textTransform: 'uppercase',
               padding: '6px 12px',
               borderRadius: 999,
-              border: '1px solid rgba(0,255,204,0.28)',
-              background: 'rgba(0,255,204,0.05)',
-              color: '#8ff5e4',
+              border: '1px solid rgba(255,180,84,0.28)',
+              background: 'rgba(255,180,84,0.05)',
+              color: '#ffb454',
             }}
           >
             {o}
@@ -138,8 +138,8 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
             textTransform: 'uppercase',
             padding: '10px 20px',
             borderRadius: 999,
-            background: 'linear-gradient(120deg, #00ffcc 0%, #46e6cf 55%, #9b5de5 140%)',
-            color: '#04120e',
+            background: 'linear-gradient(120deg, #ffb454 0%, #ffb454 55%, #ffb454 140%)',
+            color: '#14100a',
             border: 'none',
           }}
         >
@@ -150,7 +150,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
           style={{ background: 'transparent' }}
         >
           <GlobeIcon size={12} className="shrink-0" />
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#8fd8c7' }}>
+          <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#ffb454' }}>
             {fr ? 'Disponible · Remote' : 'Available · Remote'}
           </span>
         </div>
@@ -160,11 +160,11 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
         <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.4em', textTransform: 'uppercase', color: '#8a90ad' }}>
           {fr ? 'Défile pour entrer' : 'Scroll to enter'}
         </span>
-        <div className="relative h-9 w-px overflow-hidden" style={{ background: 'rgba(0,255,204,0.12)' }}>
+        <div className="relative h-9 w-px overflow-hidden" style={{ background: 'rgba(255,180,84,0.12)' }}>
           <div
             className="absolute left-0 top-0 h-1/2 w-full"
             style={{
-              background: 'linear-gradient(to bottom, transparent, #00ffcc, transparent)',
+              background: 'linear-gradient(to bottom, transparent, #ffb454, transparent)',
               animation: 'vein-flow 2s linear infinite',
             }}
           />

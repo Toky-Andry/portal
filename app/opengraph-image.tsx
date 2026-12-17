@@ -28,18 +28,18 @@ export default function OpengraphImage() {
 
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: 22 }}>
-            <div style={{ width: 44, height: 3, background: '#00ffcc', marginRight: 16 }} />
-            <span style={{ fontSize: 22, letterSpacing: 6, color: '#00ffcc' }}>DEVELOPER&apos;S ROOM</span>
+            <div style={{ width: 44, height: 3, background: '#ffb454', marginRight: 16 }} />
+            <span style={{ fontSize: 22, letterSpacing: 6, color: '#ffb454' }}>DEVELOPER&apos;S ROOM</span>
           </div>
           <div style={{ fontSize: 112, lineHeight: 1.05, letterSpacing: -2 }}>Tokiniaina</div>
-          <div style={{ fontSize: 30, letterSpacing: 10, color: '#b9bdd4', marginTop: 18 }}>
+          <div style={{ fontSize: 30, letterSpacing: 10, color: '#bfc0c4', marginTop: 18 }}>
             ANDRIAMANANTSOA
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontSize: 24, color: '#b9bdd4' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontSize: 24, color: '#bfc0c4' }}>
           <span>Fullstack Developer · AI Automation</span>
-          <span style={{ color: '#00ffcc' }}>itclickmantoky@gmail.com</span>
+          <span style={{ color: '#ffb454' }}>itclickmantoky@gmail.com</span>
         </div>
       </div>
     ),

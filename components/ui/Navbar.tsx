@@ -92,7 +92,7 @@ export default function Navbar() {
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             style={{
-              color: '#00ffcc', fontFamily: 'var(--font-display)',
+              color: '#ffb454', fontFamily: 'var(--font-display)',
               letterSpacing: '0.3em', fontSize: '0.88rem', fontWeight: 300, flexShrink: 0,
             }}
           >
@@ -113,7 +113,7 @@ export default function Navbar() {
                   style={{
                     fontFamily: 'var(--font-mono)', fontSize: '11px',
                     letterSpacing: '0.14em', textTransform: 'uppercase',
-                    color: active ? '#00ffcc' : '#5a5a7a',
+                    color: active ? '#ffb454' : '#5a5a7a',
                     transition: 'color 0.3s', position: 'relative',
                   }}
                   onMouseEnter={e => { if (!active) (e.target as HTMLElement).style.color = '#c8c8e0' }}
@@ -121,7 +121,7 @@ export default function Navbar() {
                 >
                   {label}
                   {active && (
-                    <span style={{ position:'absolute', bottom:-3, left:0, width:'100%', height:1, background:'#00ffcc' }} />
+                    <span style={{ position:'absolute', bottom:-3, left:0, width:'100%', height:1, background:'#ffb454' }} />
                   )}
                 </button>
               )
@@ -139,17 +139,17 @@ export default function Navbar() {
               title={lang === 'fr' ? 'Switch to English' : 'Passer en français'}
               className="group flex items-center gap-2 transition-all duration-300"
               style={{
-                border: '1px solid rgba(0,255,204,0.15)',
+                border: '1px solid rgba(255,180,84,0.15)',
                 padding: '5px 10px',
-                background: 'rgba(0,255,204,0.03)',
+                background: 'rgba(255,180,84,0.03)',
                 borderRadius: 2,
               }}
-              onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(0,255,204,0.35)')}
-              onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(0,255,204,0.15)')}
+              onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(255,180,84,0.35)')}
+              onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255,180,84,0.15)')}
             >
               <div style={{ display:'flex', alignItems:'center', gap:5 }}>
                 <CurrentFlag />
-                <span style={{ fontFamily:'var(--font-mono)', fontSize:'11px', color:'#00ffcc', letterSpacing:'0.1em' }}>
+                <span style={{ fontFamily:'var(--font-mono)', fontSize:'11px', color:'#ffb454', letterSpacing:'0.1em' }}>
                   {lang.toUpperCase()}
                 </span>
               </div>
@@ -171,10 +171,10 @@ export default function Navbar() {
               style={{
                 fontFamily: 'var(--font-mono)', fontSize: '11px',
                 letterSpacing: '0.14em', textTransform: 'uppercase',
-                color: '#00ffcc', border: '1px solid rgba(0,255,204,0.22)',
+                color: '#ffb454', border: '1px solid rgba(255,180,84,0.22)',
                 padding: '6px 13px', transition: 'background 0.3s',
               }}
-              onMouseEnter={e => (e.currentTarget.style.background = 'rgba(0,255,204,0.07)')}
+              onMouseEnter={e => (e.currentTarget.style.background = 'rgba(255,180,84,0.07)')}
               onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
             >
               {cvLabel} →
@@ -188,9 +188,9 @@ export default function Navbar() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
             >
-              <span style={{ display:'block', width:22, height:1, background:'#00ffcc', transition:'all 0.3s', transform:menuOpen?'translateY(5px) rotate(45deg)':'none' }} />
-              <span style={{ display:'block', width:14, height:1, background:'#00ffcc', transition:'all 0.3s', opacity:menuOpen?0:1 }} />
-              <span style={{ display:'block', width:22, height:1, background:'#00ffcc', transition:'all 0.3s', transform:menuOpen?'translateY(-5px) rotate(-45deg)':'none' }} />
+              <span style={{ display:'block', width:22, height:1, background:'#ffb454', transition:'all 0.3s', transform:menuOpen?'translateY(5px) rotate(45deg)':'none' }} />
+              <span style={{ display:'block', width:14, height:1, background:'#ffb454', transition:'all 0.3s', opacity:menuOpen?0:1 }} />
+              <span style={{ display:'block', width:22, height:1, background:'#ffb454', transition:'all 0.3s', transform:menuOpen?'translateY(-5px) rotate(-45deg)':'none' }} />
             </button>
           </div>
         </div>
@@ -212,7 +212,7 @@ export default function Navbar() {
             style={{
               fontFamily: 'var(--font-display)',
               fontSize: 'clamp(1.4rem, 6vw, 2.2rem)',
-              color: '#e8e8f0', letterSpacing: '0.08em',
+              color: '#ecebe6', letterSpacing: '0.08em',
               transition: `all 0.4s ${i * 60}ms`,
               transform: menuOpen ? 'translateY(0)' : 'translateY(16px)',
               opacity: menuOpen ? 1 : 0,
@@ -229,7 +229,7 @@ export default function Navbar() {
           style={{
             display:'flex', alignItems:'center', gap:16,
             marginTop:'1rem',
-            border:'1px solid rgba(0,255,204,0.2)',
+            border:'1px solid rgba(255,180,84,0.2)',
             padding:'10px 20px',
             transition:`all 0.4s ${t.nav.length * 60}ms`,
             opacity: menuOpen ? 1 : 0,
@@ -237,7 +237,7 @@ export default function Navbar() {
         >
           <div style={{ display:'flex', alignItems:'center', gap:8 }}>
             <CurrentFlag />
-            <span style={{ color:'#00ffcc', fontFamily:'var(--font-mono)', fontSize:'11px', letterSpacing:'0.15em' }}>
+            <span style={{ color:'#ffb454', fontFamily:'var(--font-mono)', fontSize:'11px', letterSpacing:'0.15em' }}>
               {lang.toUpperCase()}
             </span>
           </div>
@@ -257,7 +257,7 @@ export default function Navbar() {
           style={{
             fontFamily: 'var(--font-mono)', fontSize: '11px',
             letterSpacing: '0.14em', textTransform: 'uppercase',
-            color: '#00ffcc', border: '1px solid rgba(0,255,204,0.22)',
+            color: '#ffb454', border: '1px solid rgba(255,180,84,0.22)',
             padding: '10px 24px',
             transition: `all 0.4s ${(t.nav.length + 1) * 60}ms`,
             opacity: menuOpen ? 1 : 0,

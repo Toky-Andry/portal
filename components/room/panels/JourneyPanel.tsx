@@ -60,9 +60,9 @@ export default function JourneyPanel({ lang, active }: { lang: Lang; active: boo
     ...mono,
     fontSize: 11,
     padding: '6px 14px',
-    color: on ? '#00ffcc' : '#7f8aa8',
-    border: `1px solid ${on ? 'rgba(0,255,204,0.4)' : 'rgba(255,255,255,0.08)'}`,
-    background: on ? 'rgba(0,255,204,0.06)' : 'transparent',
+    color: on ? '#ffb454' : '#7f8aa8',
+    border: `1px solid ${on ? 'rgba(255,180,84,0.4)' : 'rgba(255,255,255,0.08)'}`,
+    background: on ? 'rgba(255,180,84,0.06)' : 'transparent',
   })
 
   return (

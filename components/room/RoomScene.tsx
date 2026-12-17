@@ -131,8 +131,8 @@ export default function RoomScene({ onReady }: { onReady?: () => void }) {
         })
       }}
     >
-      <color attach="background" args={['#05060a']} />
-      <fog attach="fog" args={['#05060a', 9, 26]} />
+      <color attach="background" args={['#0b0e14']} />
+      <fog attach="fog" args={['#0b0e14', 9, 26]} />
       <CameraRig />
       <Room />
     </Canvas>

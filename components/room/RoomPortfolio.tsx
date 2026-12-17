@@ -104,13 +104,13 @@ export default function RoomPortfolio() {
       {/* fixed background: 3D room if the device can handle it, else gradient */}
       <div
         className="fixed inset-0 z-0"
-        style={{ background: 'radial-gradient(ellipse at 50% 30%, #12283c 0%, #080b12 55%, #05060a 100%)' }}
+        style={{ background: 'radial-gradient(ellipse at 50% 30%, #12283c 0%, #080b12 55%, #0b0e14 100%)' }}
       >
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(circle at 22% 58%, rgba(0,255,204,0.10), transparent 45%), radial-gradient(circle at 72% 42%, rgba(155,93,229,0.10), transparent 45%)',
+              'radial-gradient(circle at 22% 58%, rgba(255,180,84,0.10), transparent 45%), radial-gradient(circle at 72% 42%, rgba(255,180,84,0.10), transparent 45%)',
           }}
         />
         {flat && (
@@ -122,7 +122,7 @@ export default function RoomPortfolio() {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse at 50% 45%, rgba(5,6,10,0) 35%, rgba(5,6,10,0.55) 100%)',
+              'radial-gradient(ellipse at 50% 45%, rgba(5,6,10,0) 35%, rgba(5,6,10,0.3) 100%)',
           }}
         />
       </div>
@@ -144,7 +144,7 @@ export default function RoomPortfolio() {
               fontSize: 11,
               letterSpacing: '0.4em',
               textTransform: 'uppercase',
-              color: '#00ffcc',
+              color: '#ffb454',
             }}
           >
             {lang === 'fr' ? 'Ouverture de la chambre' : 'Opening the room'}
@@ -166,7 +166,7 @@ export default function RoomPortfolio() {
                 className="pointer-events-none absolute inset-0 -z-10"
                 style={{
                   background:
-                    'linear-gradient(to bottom, rgba(4,5,9,0) 22%, rgba(4,5,9,0.45) 48%, rgba(4,5,9,0.88) 88%)',
+                    'linear-gradient(to bottom, rgba(4,5,9,0) 30%, rgba(4,5,9,0.3) 55%, rgba(4,5,9,0.7) 90%)',
                 }}
               />
             )}
@@ -190,7 +190,7 @@ export default function RoomPortfolio() {
 
       {/* stop counter */}
       <div className="pointer-events-none fixed bottom-5 left-5 z-40 hidden items-center gap-2 md:flex">
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.2em', color: '#00ffcc' }}>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.2em', color: '#ffb454' }}>
           {String(active + 1).padStart(2, '0')}
         </span>
         <span className="h-px w-6" style={{ background: 'rgba(255,255,255,0.22)' }} />
@@ -210,15 +210,15 @@ export default function RoomPortfolio() {
           >
             <span
               className="opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-              style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: active === i ? '#00ffcc' : '#8a90ad' }}
+              style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: active === i ? '#ffb454' : '#8a90ad' }}
             >
               {stop.label[lang === 'fr' ? 0 : 1]}
             </span>
             <span
               className="block h-1.5 w-1.5"
               style={{
-                background: active === i ? '#00ffcc' : 'rgba(255,255,255,0.28)',
-                boxShadow: active === i ? '0 0 10px #00ffcc' : 'none',
+                background: active === i ? '#ffb454' : 'rgba(255,255,255,0.28)',
+                boxShadow: active === i ? '0 0 10px #ffb454' : 'none',
                 transition: 'background 0.3s',
               }}
             />

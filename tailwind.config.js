@@ -10,17 +10,17 @@ module.exports = {
       colors: {
         void: '#0a0a0a',
         teal: {
-          glow: '#00ffcc',
-          dim: '#00b38a',
+          glow: '#ffb454',
+          dim: '#ffb454',
         },
         violet: {
-          glow: '#9b5de5',
-          dim: '#6b3fa0',
+          glow: '#ffb454',
+          dim: '#ffb454',
         },
         organic: {
           skin: '#1a1a2e',
-          vein: '#00ffcc22',
-          pulse: '#9b5de520',
+          vein: '#ffb45422',
+          pulse: '#ffb45420',
         }
       },
       fontFamily: {
@@ -51,8 +51,8 @@ module.exports = {
           '100%': { strokeDashoffset: '0' },
         },
         glowPulse: {
-          '0%, 100%': { filter: 'drop-shadow(0 0 8px #00ffcc)' },
-          '50%': { filter: 'drop-shadow(0 0 25px #00ffcc) drop-shadow(0 0 50px #9b5de5)' },
+          '0%, 100%': { filter: 'drop-shadow(0 0 8px #ffb454)' },
+          '50%': { filter: 'drop-shadow(0 0 25px #ffb454) drop-shadow(0 0 50px #ffb454)' },
         },
         orbit: {
           '0%': { transform: 'rotate(0deg) translateX(180px) rotate(0deg)' },
@@ -66,8 +66,8 @@ module.exports = {
         },
       },
       backgroundImage: {
-        'radial-teal': 'radial-gradient(ellipse at center, #00ffcc15 0%, transparent 70%)',
-        'radial-violet': 'radial-gradient(ellipse at center, #9b5de515 0%, transparent 70%)',
+        'radial-teal': 'radial-gradient(ellipse at center, #ffb45415 0%, transparent 70%)',
+        'radial-violet': 'radial-gradient(ellipse at center, #ffb45415 0%, transparent 70%)',
       },
     },
   },

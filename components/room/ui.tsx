@@ -13,7 +13,7 @@ export const mono: CSSProperties = {
 export const display: CSSProperties = {
   fontFamily: 'var(--font-display)',
   fontWeight: 300,
-  color: '#f2f2fa',
+  color: '#ecebe6',
   lineHeight: 1.1,
 }
 
@@ -21,7 +21,7 @@ export const body: CSSProperties = {
   fontFamily: 'var(--font-body)',
   fontSize: '0.86rem',
   lineHeight: 1.7,
-  color: '#b9bdd4',
+  color: '#bfc0c4',
 }
 
 export function StopLabel({ index, text }: { index: number; text: string }) {
@@ -29,9 +29,9 @@ export function StopLabel({ index, text }: { index: number; text: string }) {
     <div className="mb-3 flex items-center gap-3">
       <span
         className="inline-block h-px w-7"
-        style={{ background: 'linear-gradient(90deg, #00ffcc, rgba(0,255,204,0))' }}
+        style={{ background: 'linear-gradient(90deg, #ffb454, rgba(255,180,84,0))' }}
       />
-      <span style={{ ...mono, color: '#00ffcc' }}>
+      <span style={{ ...mono, color: '#ffb454' }}>
         {String(index).padStart(2, '0')} — {text}
       </span>
     </div>
@@ -67,7 +67,7 @@ export function PanelCard({
       >
         <span
           className="absolute left-0 top-0 h-[2px] w-24"
-          style={{ background: 'linear-gradient(90deg, #00ffcc, rgba(0,255,204,0))' }}
+          style={{ background: 'linear-gradient(90deg, #ffb454, rgba(255,180,84,0))' }}
         />
         {padded ? <div className="p-6 sm:p-8">{children}</div> : children}
       </div>
@@ -90,7 +90,7 @@ export function Rich({ text }: { text: string }) {
         <span
           key={i}
           style={{
-            color: mode === 'teal' ? '#00ffcc' : mode === 'bold' ? '#ffffff' : undefined,
+            color: mode === 'teal' ? '#ffb454' : mode === 'bold' ? '#ffffff' : undefined,
             fontWeight: mode === 'normal' ? 400 : 500,
           }}
         >

@@ -21,7 +21,7 @@ export default function PersonalPanel({ lang, active }: { lang: Lang; active: bo
         <div className="mb-5 flex items-center gap-4">
           <div
             className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full"
-            style={{ border: '1px solid rgba(0,255,204,0.3)' }}
+            style={{ border: '1px solid rgba(255,180,84,0.3)' }}
           >
             <Image src="/profile.webp" alt="Tokiniaina Andriamanantsoa" fill sizes="64px" style={{ objectFit: 'cover' }} />
           </div>
@@ -34,7 +34,7 @@ export default function PersonalPanel({ lang, active }: { lang: Lang; active: bo
         </div>
 
         <h2 style={{ ...display, fontSize: 'clamp(1.5rem, 3.4vw, 2.1rem)', marginBottom: '0.8rem' }}>
-          {a.h2a} <em style={{ color: '#9b5de5', fontStyle: 'normal' }}>{a.h2b}</em>
+          {a.h2a} <em style={{ color: '#ffb454', fontStyle: 'normal' }}>{a.h2b}</em>
         </h2>
 
         <div className="space-y-3" style={{ ...body, fontSize: '0.8rem' }}>
@@ -49,7 +49,7 @@ export default function PersonalPanel({ lang, active }: { lang: Lang; active: bo
         >
           {a.stats.map(stat => (
             <div key={stat.label}>
-              <p style={{ ...display, fontSize: 'clamp(1.4rem, 3vw, 1.9rem)', color: '#00ffcc' }}>{stat.number}</p>
+              <p style={{ ...display, fontSize: 'clamp(1.4rem, 3vw, 1.9rem)', color: '#ffb454' }}>{stat.number}</p>
               <p style={{ ...mono, fontSize: 11, color: '#8a90ad', marginTop: 2 }}>{stat.label}</p>
             </div>
           ))}
@@ -71,8 +71,8 @@ export default function PersonalPanel({ lang, active }: { lang: Lang; active: bo
           style={{
             ...mono,
             fontSize: 11,
-            color: '#00ffcc',
-            border: '1px solid rgba(0,255,204,0.3)',
+            color: '#ffb454',
+            border: '1px solid rgba(255,180,84,0.3)',
             padding: '8px 16px',
           }}
         >
