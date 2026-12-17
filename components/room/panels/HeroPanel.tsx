@@ -10,7 +10,7 @@ export default function HeroPanel({ lang, active }: { lang: Lang; active: boolea
 
   return (
     <div
-      className={`relative mx-auto w-full max-w-[760px] text-center transition-all duration-1000 ${
+      className={`relative mx-auto w-full max-w-[760px] text-center transition-[opacity,transform] duration-700 ${
         active ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-6 opacity-0'
       }`}
     >

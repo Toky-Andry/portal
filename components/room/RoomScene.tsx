@@ -15,7 +15,8 @@ const targetLook = new THREE.Vector3()
 const currentLook = new THREE.Vector3(0, 1.45, -2.6)
 
 function CameraRig() {
-  const { camera, size, invalidate } = useThree()
+  const { camera, size, invalidate, setDpr } = useThree()
+  const perf = useRef({ frames: 0, time: 0, low: false })
   const pointer = useRef({ x: 0, y: 0 })
   const reduceMotion = useRef(false)
   const moved = useRef(true)
@@ -52,6 +53,21 @@ function CameraRig() {
   }, [invalidate])
 
   useFrame((state, delta) => {
+    // Slow machine: after 30 moving frames under ~40 fps, draw fewer pixels.
+    const m = perf.current
+    if (!m.low && delta < 0.1) {
+      m.frames += 1
+      m.time += delta
+      if (m.frames === 30) {
+        if (m.time / m.frames > 0.025) {
+          m.low = true
+          setDpr(0.6)
+        }
+        m.frames = 0
+        m.time = 0
+      }
+    }
+
     const last = STOPS.length - 1
     const p = Math.max(0, Math.min(last, scrollP.value))
     const i = Math.min(Math.floor(p), last)
@@ -96,28 +112,20 @@ function CameraRig() {
 
 export default function RoomScene({ onReady }: { onReady?: () => void }) {
   // Fewer pixels than a full screen: the room is dark and soft, the loss is small.
-  const dpr = useMemo<[number, number]>(() => [0.75, 1.25], [])
+  const dpr = useMemo<[number, number]>(() => [0.75, 1], [])
 
   return (
     <Canvas
-      shadows
       dpr={dpr}
       frameloop="demand"
-      gl={{ antialias: false, powerPreference: 'high-performance' }}
+      gl={{ antialias: false, stencil: false }}
       camera={{ position: [1.6, 3.5, 8.2], fov: 46, near: 0.1, far: 60 }}
-      onCreated={({ gl, invalidate }) => {
-        // Nothing in the room moves, so the shadow map is computed once.
-        gl.shadowMap.autoUpdate = true
-        gl.shadowMap.needsUpdate = true
+      onCreated={({ invalidate }) => {
         invalidate()
         // Wait for two frames: the room is drawn, then the veil can fade out.
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
             invalidate()
-            window.setTimeout(() => {
-              gl.shadowMap.autoUpdate = false
-              invalidate()
-            }, 1200)
             onReady?.()
           })
         })

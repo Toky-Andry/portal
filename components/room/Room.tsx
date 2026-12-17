@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 
@@ -157,6 +157,75 @@ function makePosterTexture() {
   return texture
 }
 
+function makeWindowTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 344
+  canvas.height = 264
+  const g = canvas.getContext('2d')
+  if (!g) return null
+
+  const sky = g.createLinearGradient(0, 0, 0, 264)
+  sky.addColorStop(0, '#0b1630')
+  sky.addColorStop(1, '#2b4f7e')
+  g.fillStyle = sky
+  g.fillRect(0, 0, 344, 264)
+
+  let seed = 13
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+  g.fillStyle = '#dbe8ff'
+  for (let i = 0; i < 40; i++) g.fillRect(rnd() * 344, rnd() * 130, 1.5, 1.5)
+
+  g.beginPath()
+  g.arc(270, 55, 18, 0, Math.PI * 2)
+  g.fill()
+
+  for (let x = 0; x < 344; ) {
+    const w = 24 + rnd() * 30
+    const h = 50 + rnd() * 90
+    g.fillStyle = '#070b14'
+    g.fillRect(x, 264 - h, w, h)
+    g.fillStyle = '#ffcf7a'
+    for (let wy = 272 - h; wy < 256; wy += 12)
+      for (let wx = x + 5; wx < x + w - 6; wx += 10) if (rnd() > 0.72) g.fillRect(wx, wy, 4, 5)
+    x += w + 3
+  }
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
+}
+
+function Books({ books }: { books: Array<{ pos: [number, number, number]; size: [number, number, number]; color: string }> }) {
+  const ref = useRef<THREE.InstancedMesh>(null)
+
+  useLayoutEffect(() => {
+    const mesh = ref.current
+    if (!mesh) return
+    const item = new THREE.Object3D()
+    const color = new THREE.Color()
+    books.forEach((b, i) => {
+      item.position.set(...b.pos)
+      item.scale.set(...b.size)
+      item.updateMatrix()
+      mesh.setMatrixAt(i, item.matrix)
+      mesh.setColorAt(i, color.set(b.color))
+    })
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    mesh.computeBoundingSphere()
+  }, [books])
+
+  return (
+    <instancedMesh ref={ref} args={[undefined, undefined, books.length]}>
+      <boxGeometry />
+      <meshLambertMaterial />
+    </instancedMesh>
+  )
+}
+
 function makeFloorTexture() {
   const canvas = document.createElement('canvas')
   canvas.width = 512
@@ -294,6 +363,7 @@ export default function Room() {
   const screenTexture = useMemo(makeScreenTexture, [])
   const phoneTexture = useMemo(makePhoneTexture, [])
   const posterTexture = useMemo(makePosterTexture, [])
+  const windowTexture = useMemo(makeWindowTexture, [])
   const floorTexture = useMemo(makeFloorTexture, [])
   const rugTexture = useMemo(makeRugTexture, [])
 
@@ -302,10 +372,11 @@ export default function Room() {
       screenTexture?.dispose()
       phoneTexture?.dispose()
       posterTexture?.dispose()
+      windowTexture?.dispose()
       floorTexture?.dispose()
       rugTexture?.dispose()
     }
-  }, [screenTexture, phoneTexture, posterTexture, floorTexture, rugTexture])
+  }, [screenTexture, phoneTexture, posterTexture, windowTexture, floorTexture, rugTexture])
 
   // Books on the two shelves. Seeded so the layout is always the same.
   const books = useMemo(() => {
@@ -340,45 +411,40 @@ export default function Room() {
   return (
     <group>
       {/* ---------- shell ---------- */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
         <planeGeometry args={[26, 26]} />
         {floorTexture ? (
-          <meshStandardMaterial map={floorTexture} color="#9aa4be" roughness={0.82} metalness={0.06} />
+          <meshLambertMaterial map={floorTexture} color="#9aa4be" />
         ) : (
-          <meshStandardMaterial color="#0b0e15" roughness={0.92} />
+          <meshLambertMaterial color="#0b0e15" />
         )}
       </mesh>
 
       {/* back wall */}
-      <mesh position={[0, 2.5, -4.2]} receiveShadow>
+      <mesh position={[0, 2.5, -4.2]}>
         <planeGeometry args={[16, 5]} />
-        <meshStandardMaterial color={WALL} roughness={1} />
+        <meshLambertMaterial color={WALL} />
       </mesh>
 
       {/* left wall */}
-      <mesh position={[-5.2, 2.5, -0.2]} rotation={[0, Math.PI / 2, 0]} receiveShadow>
+      <mesh position={[-5.2, 2.5, -0.2]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[8.4, 5]} />
-        <meshStandardMaterial color="#0d1119" roughness={1} />
+        <meshLambertMaterial color="#0d1119" />
       </mesh>
 
       {/* window on the back wall */}
       <group position={[3.7, 2.45, -4.14]}>
         <mesh>
           <boxGeometry args={[1.9, 1.5, 0.06]} />
-          <meshStandardMaterial color="#0c1220" roughness={0.8} />
+          <meshLambertMaterial color="#0c1220" />
         </mesh>
         <mesh position={[0, 0, 0.04]}>
           <planeGeometry args={[1.72, 1.32]} />
-          <meshStandardMaterial
-            color="#14283f"
-            emissive="#27517d"
-            emissiveIntensity={0.55}
-            roughness={0.35}
-          />
+          <meshBasicMaterial map={windowTexture} toneMapped={false} />
         </mesh>
         <mesh position={[0, 0, 0.05]}>
           <boxGeometry args={[0.035, 1.32, 0.02]} />
-          <meshStandardMaterial color="#0a0f1a" />
+          <meshLambertMaterial color="#0a0f1a" />
         </mesh>
       </group>
 
@@ -386,61 +452,61 @@ export default function Room() {
       <group position={[-3.0, 2.7, -4.13]}>
         <mesh>
           <boxGeometry args={[1.05, 1.4, 0.05]} />
-          <meshStandardMaterial color="#12142a" roughness={0.8} />
+          <meshLambertMaterial color="#12142a" />
         </mesh>
         <mesh position={[0, 0, 0.03]}>
           <planeGeometry args={[0.9, 1.25]} />
           {posterTexture ? (
             <meshBasicMaterial map={posterTexture} toneMapped={false} />
           ) : (
-            <meshStandardMaterial color="#07120f" emissive="#00ffcc" emissiveIntensity={0.2} />
+            <meshLambertMaterial color="#07120f" emissive="#00ffcc" emissiveIntensity={0.2} />
           )}
         </mesh>
       </group>
 
       {/* rug */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.4, 0.02, -1.6]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.4, 0.02, -1.6]}>
         <planeGeometry args={[7.2, 5]} />
         {rugTexture ? (
-          <meshStandardMaterial map={rugTexture} color="#d5dcf0" roughness={1} />
+          <meshLambertMaterial map={rugTexture} color="#d5dcf0" />
         ) : (
-          <meshStandardMaterial color="#131c2c" roughness={1} />
+          <meshLambertMaterial color="#131c2c" />
         )}
       </mesh>
 
       {/* ---------- desk ---------- */}
-      <mesh position={[0.2, 0.92, -2.9]} castShadow receiveShadow>
+      <mesh position={[0.2, 0.92, -2.9]}>
         <boxGeometry args={[5.4, 0.14, 1.9]} />
-        <meshStandardMaterial color={WOOD} roughness={0.65} metalness={0.15} />
+        <meshLambertMaterial color={WOOD} />
       </mesh>
       {[
         [-2.3, -3.68], [-2.3, -2.12], [2.7, -3.68], [2.7, -2.12],
       ].map(([x, z], i) => (
-        <mesh key={i} position={[x, 0.44, z]} castShadow>
+        <mesh key={i} position={[x, 0.44, z]}>
           <boxGeometry args={[0.1, 0.86, 0.1]} />
-          <meshStandardMaterial color={WOOD_DARK} roughness={0.8} />
+          <meshLambertMaterial color={WOOD_DARK} />
         </mesh>
       ))}
 
       {/* desk edge light strip */}
       <mesh position={[0.2, 1.0, -1.94]}>
         <boxGeometry args={[5.2, 0.015, 0.02]} />
-        <meshStandardMaterial color="#04080a" emissive="#00ffcc" emissiveIntensity={1.4} />
+        <meshLambertMaterial color="#04080a" emissive="#00ffcc" emissiveIntensity={1.4} />
       </mesh>
 
       {/* ---------- monitor ---------- */}
       <group>
-        <mesh position={[0.7, 1.03, -3.0]} castShadow>
+        <mesh position={[0.7, 1.03, -3.0]}>
           <boxGeometry args={[0.52, 0.05, 0.3]} />
-          <meshStandardMaterial color={METAL} metalness={0.6} roughness={0.4} />
+          <meshLambertMaterial color={METAL} />
         </mesh>
-        <mesh position={[0.7, 1.26, -3.06]} castShadow>
+        <mesh position={[0.7, 1.26, -3.06]}>
           <boxGeometry args={[0.09, 0.44, 0.09]} />
-          <meshStandardMaterial color={METAL} metalness={0.6} roughness={0.4} />
+          <meshLambertMaterial color={METAL} />
         </mesh>
-        <mesh position={[0.7, 1.75, -3.1]} castShadow>
+        <mesh position={[0.7, 1.75, -3.1]}>
           <boxGeometry args={[1.72, 1.02, 0.08]} />
-          <meshStandardMaterial color="#10141d" metalness={0.35} roughness={0.5} />
+          <meshLambertMaterial color="#10141d" />
         </mesh>
         <mesh position={[0.7, 1.75, -3.055]}>
           <planeGeometry args={[1.6, 0.9]} />
@@ -454,33 +520,32 @@ export default function Room() {
       </group>
 
       {/* keyboard + mouse */}
-      <mesh position={[0.7, 1.0, -2.55]} castShadow>
+      <mesh position={[0.7, 1.0, -2.55]}>
         <boxGeometry args={[1.12, 0.035, 0.34]} />
-        <meshStandardMaterial color="#151a26" roughness={0.7} />
+        <meshLambertMaterial color="#151a26" />
       </mesh>
-      <mesh position={[1.45, 1.0, -2.5]} castShadow>
+      <mesh position={[1.45, 1.0, -2.5]}>
         <boxGeometry args={[0.14, 0.035, 0.2]} />
-        <meshStandardMaterial color="#1b2230" roughness={0.6} />
+        <meshLambertMaterial color="#1b2230" />
       </mesh>
 
       {/* ---------- lamp ---------- */}
       <group position={[-1.55, 0, -2.95]}>
-        <mesh position={[0, 1.02, 0]} castShadow>
+        <mesh position={[0, 1.02, 0]}>
           <cylinderGeometry args={[0.17, 0.19, 0.05, 20]} />
-          <meshStandardMaterial color={METAL} metalness={0.7} roughness={0.35} />
+          <meshLambertMaterial color={METAL} />
         </mesh>
-        <mesh position={[0, 1.4, 0]} castShadow>
+        <mesh position={[0, 1.4, 0]}>
           <cylinderGeometry args={[0.018, 0.018, 0.75, 12]} />
-          <meshStandardMaterial color="#39445c" metalness={0.8} roughness={0.3} />
+          <meshLambertMaterial color="#39445c" />
         </mesh>
-        <mesh position={[0, 1.78, 0.04]} rotation={[0.75, 0, 0]} castShadow>
+        <mesh position={[0, 1.78, 0.04]} rotation={[0.75, 0, 0]}>
           <coneGeometry args={[0.17, 0.24, 20, 1, true]} />
-          <meshStandardMaterial
+          <meshLambertMaterial
             color="#3a2f22"
             emissive="#ffb26b"
             emissiveIntensity={0.5}
             side={THREE.DoubleSide}
-            roughness={0.5}
           />
         </mesh>
         <pointLight position={[0, 1.68, 0.16]} intensity={6} distance={4.5} color="#ffb26b" />
@@ -488,90 +553,83 @@ export default function Room() {
 
       {/* mug */}
       <group position={[-0.95, 1.07, -2.52]}>
-        <mesh castShadow>
+        <mesh>
           <cylinderGeometry args={[0.085, 0.075, 0.18, 18]} />
-          <meshStandardMaterial color="#d9d3c7" roughness={0.6} />
+          <meshLambertMaterial color="#d9d3c7" />
         </mesh>
         <mesh position={[0.1, 0, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.055, 0.015, 8, 16]} />
-          <meshStandardMaterial color="#d9d3c7" roughness={0.6} />
+          <meshLambertMaterial color="#d9d3c7" />
         </mesh>
       </group>
 
       {/* ---------- shelf + books ---------- */}
-      <mesh position={[-4.9, 1.21, -1.1]} castShadow receiveShadow>
+      <mesh position={[-4.9, 1.21, -1.1]}>
         <boxGeometry args={[0.34, 0.06, 3.2]} />
-        <meshStandardMaterial color={WOOD_DARK} roughness={0.8} />
+        <meshLambertMaterial color={WOOD_DARK} />
       </mesh>
-      <mesh position={[-4.9, 1.91, -1.1]} castShadow receiveShadow>
+      <mesh position={[-4.9, 1.91, -1.1]}>
         <boxGeometry args={[0.34, 0.06, 3.2]} />
-        <meshStandardMaterial color={WOOD_DARK} roughness={0.8} />
+        <meshLambertMaterial color={WOOD_DARK} />
       </mesh>
-      <mesh position={[-5.05, 1.56, -2.68]} castShadow>
+      <mesh position={[-5.05, 1.56, -2.68]}>
         <boxGeometry args={[0.04, 0.72, 0.04]} />
-        <meshStandardMaterial color="#20263a" />
+        <meshLambertMaterial color="#20263a" />
       </mesh>
-      <mesh position={[-5.05, 1.56, 0.48]} castShadow>
+      <mesh position={[-5.05, 1.56, 0.48]}>
         <boxGeometry args={[0.04, 0.72, 0.04]} />
-        <meshStandardMaterial color="#20263a" />
+        <meshLambertMaterial color="#20263a" />
       </mesh>
 
-      {books.map((b, i) => (
-        <mesh key={i} position={b.pos} castShadow>
-          <boxGeometry args={b.size} />
-          <meshStandardMaterial color={b.color} roughness={0.75} />
-        </mesh>
-      ))}
+      <Books books={books} />
 
       {/* ---------- chair ---------- */}
       <group position={[0.7, 0, -1.3]}>
-        <mesh position={[0, 0.52, 0]} castShadow>
+        <mesh position={[0, 0.52, 0]}>
           <boxGeometry args={[0.72, 0.09, 0.72]} />
-          <meshStandardMaterial color="#1a2233" roughness={0.8} />
+          <meshLambertMaterial color="#1a2233" />
         </mesh>
-        <mesh position={[0, 0.92, 0.32]} castShadow>
+        <mesh position={[0, 0.92, 0.32]}>
           <boxGeometry args={[0.72, 0.74, 0.09]} />
-          <meshStandardMaterial color="#1a2233" roughness={0.8} />
+          <meshLambertMaterial color="#1a2233" />
         </mesh>
         <mesh position={[0, 0.25, 0]}>
           <cylinderGeometry args={[0.055, 0.055, 0.5, 12]} />
-          <meshStandardMaterial color="#2b3345" metalness={0.6} roughness={0.4} />
+          <meshLambertMaterial color="#2b3345" />
         </mesh>
-        <mesh position={[0, 0.06, 0]} castShadow>
+        <mesh position={[0, 0.06, 0]}>
           <cylinderGeometry args={[0.34, 0.3, 0.05, 20]} />
-          <meshStandardMaterial color="#161c29" metalness={0.4} roughness={0.6} />
+          <meshLambertMaterial color="#161c29" />
         </mesh>
       </group>
 
       {/* ---------- side table + phone ---------- */}
       <group>
-        <mesh position={[2.95, 0.75, -1.4]} castShadow receiveShadow>
+        <mesh position={[2.95, 0.75, -1.4]}>
           <boxGeometry args={[0.58, 0.05, 0.58]} />
-          <meshStandardMaterial color={WOOD} roughness={0.7} />
+          <meshLambertMaterial color={WOOD} />
         </mesh>
-        <mesh position={[2.95, 0.36, -1.4]} castShadow>
+        <mesh position={[2.95, 0.36, -1.4]}>
           <boxGeometry args={[0.09, 0.72, 0.09]} />
-          <meshStandardMaterial color={WOOD_DARK} />
+          <meshLambertMaterial color={WOOD_DARK} />
         </mesh>
         <group position={[2.95, 0.79, -1.4]} rotation={[0, 0.32, 0]}>
-          <mesh castShadow>
+          <mesh>
             <boxGeometry args={[0.32, 0.022, 0.6]} />
-            <meshStandardMaterial color="#0c1018" metalness={0.5} roughness={0.35} />
+            <meshLambertMaterial color="#0c1018" />
           </mesh>
           <mesh position={[0, 0.014, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[0.27, 0.53]} />
             {phoneTexture ? (
               <meshBasicMaterial map={phoneTexture} toneMapped={false} />
             ) : (
-              <meshStandardMaterial
+              <meshLambertMaterial
                 color="#04120f"
                 emissive="#00ffcc"
                 emissiveIntensity={0.6}
-                roughness={0.3}
               />
             )}
           </mesh>
-          <pointLight position={[0, 0.22, 0]} intensity={1.6} distance={1.4} color="#00ffcc" />
         </group>
       </group>
 
@@ -579,31 +637,31 @@ export default function Room() {
       <group position={[2.5, 3.25, -4.13]}>
         <mesh>
           <circleGeometry args={[0.26, 32]} />
-          <meshStandardMaterial color="#0e1420" roughness={0.7} />
+          <meshLambertMaterial color="#0e1420" />
         </mesh>
         <mesh position={[0, 0, 0.012]}>
           <ringGeometry args={[0.25, 0.265, 40]} />
-          <meshStandardMaterial color="#3b465e" emissive="#00ffcc" emissiveIntensity={0.12} />
+          <meshLambertMaterial color="#3b465e" emissive="#00ffcc" emissiveIntensity={0.12} />
         </mesh>
         <mesh position={[0.02, 0.07, 0.015]}>
           <boxGeometry args={[0.008, 0.15, 0.004]} />
-          <meshStandardMaterial color="#c9d6e0" />
+          <meshLambertMaterial color="#c9d6e0" />
         </mesh>
         <mesh position={[0.07, 0.02, 0.016]} rotation={[0, 0, -1.1]}>
           <boxGeometry args={[0.006, 0.11, 0.004]} />
-          <meshStandardMaterial color="#00ffcc" emissive="#00ffcc" emissiveIntensity={0.4} />
+          <meshLambertMaterial color="#00ffcc" emissive="#00ffcc" emissiveIntensity={0.4} />
         </mesh>
       </group>
 
       {/* ---------- plant ---------- */}
       <group position={[-4.3, 0, 1.4]}>
-        <mesh position={[0, 0.22, 0]} castShadow>
+        <mesh position={[0, 0.22, 0]}>
           <cylinderGeometry args={[0.19, 0.15, 0.44, 18]} />
-          <meshStandardMaterial color="#2b2a36" roughness={0.85} />
+          <meshLambertMaterial color="#2b2a36" />
         </mesh>
         <mesh position={[0, 0.46, 0]}>
           <cylinderGeometry args={[0.17, 0.17, 0.03, 18]} />
-          <meshStandardMaterial color="#12141c" roughness={1} />
+          <meshLambertMaterial color="#12141c" />
         </mesh>
         {[
           [0, 0.78, 0, 0.1, 0.55, 0.3],
@@ -611,60 +669,35 @@ export default function Room() {
           [-0.12, 0.74, -0.06, 0.45, 0.62, -0.3],
           [0.04, 0.9, -0.1, 0.1, 0.45, -0.5],
         ].map(([x, y, z, rx, h, rz], i) => (
-          <mesh key={i} position={[x, y, z]} rotation={[rx, 0, rz]} castShadow>
+          <mesh key={i} position={[x, y, z]} rotation={[rx, 0, rz]}>
             <coneGeometry args={[0.11, h, 6]} />
-            <meshStandardMaterial color={i % 2 ? '#27564a' : '#1f4a41'} roughness={0.7} />
+            <meshLambertMaterial color={i % 2 ? '#27564a' : '#1f4a41'} />
           </mesh>
         ))}
       </group>
 
       {/* ---------- papers on the desk ---------- */}
       <group position={[-2.15, 1.0, -3.15]} rotation={[0, 0.22, 0]}>
-        <mesh castShadow>
+        <mesh>
           <boxGeometry args={[0.42, 0.01, 0.58]} />
-          <meshStandardMaterial color="#c8cdd8" roughness={0.9} />
+          <meshLambertMaterial color="#c8cdd8" />
         </mesh>
         <mesh position={[0.03, 0.012, 0.02]} rotation={[0, -0.12, 0]}>
           <boxGeometry args={[0.42, 0.01, 0.58]} />
-          <meshStandardMaterial color="#aeb5c4" roughness={0.9} />
+          <meshLambertMaterial color="#aeb5c4" />
         </mesh>
         <mesh position={[-0.14, 0.02, 0.16]} rotation={[0, 0.3, 0]}>
           <boxGeometry args={[0.06, 0.008, 0.06]} />
-          <meshStandardMaterial color="#00b38a" emissive="#00ffcc" emissiveIntensity={0.25} />
+          <meshLambertMaterial color="#00b38a" emissive="#00ffcc" emissiveIntensity={0.25} />
         </mesh>
       </group>
 
       {/* ---------- lights ---------- */}
-      <ambientLight intensity={0.95} color="#8492c8" />
+      <ambientLight intensity={1.25} color="#8492c8" />
       <hemisphereLight args={['#33496e', '#0a0c12', 1]} />
 
-      <directionalLight
-        position={[4.5, 7, 5]}
-        intensity={2.1}
-        color="#c3dbff"
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.0005}
-      >
-        <orthographicCamera attach="shadow-camera" args={[-10, 10, 10, -10, 0.5, 30]} />
-      </directionalLight>
-
+      <directionalLight position={[4.5, 7, 5]} intensity={2.3} color="#c3dbff" />
       <pointLight position={[0.7, 1.8, -2.7]} intensity={5} distance={5} color="#00ffcc" />
-      <pointLight position={[2.6, 2.2, 1.5]} intensity={2.2} distance={9} color="#9b5de5" />
-
-      {/* soft light from the window, paints the floor (no shadow: cheaper) */}
-      <spotLight
-        position={[3.4, 2.7, -3.7]}
-        intensity={26}
-        angle={0.72}
-        penumbra={1}
-        decay={1.6}
-        distance={20}
-        color="#a9c8ff"
-      />
-
-      {/* small warm light over the shelf */}
-      <pointLight position={[-4.1, 2.55, -1.1]} intensity={3.4} distance={4.6} color="#ffcf9b" />
 
       <Dust />
     </group>

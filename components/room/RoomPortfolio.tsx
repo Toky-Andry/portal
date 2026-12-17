@@ -128,9 +128,7 @@ export default function RoomPortfolio() {
             ready ? 'opacity-0' : 'opacity-100'
           }`}
           style={{
-            background: 'rgba(5,6,10,0.72)',
-            backdropFilter: 'blur(14px)',
-            WebkitBackdropFilter: 'blur(14px)',
+            background: 'rgba(5,6,10,0.92)',
           }}
         >
           <span

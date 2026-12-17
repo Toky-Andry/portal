@@ -51,7 +51,7 @@ export function PanelCard({
 }) {
   return (
     <div
-      className={`relative w-full transition-all duration-700 ease-out ${
+      className={`relative w-full transition-[opacity,transform] duration-500 ease-out ${
         visible
           ? 'translate-y-0 opacity-100'
           : 'pointer-events-none translate-y-8 opacity-0'
@@ -62,7 +62,7 @@ export function PanelCard({
         style={{
           background: 'linear-gradient(160deg, rgba(12,15,24,0.95), rgba(6,8,13,0.94))',
           border: '1px solid rgba(255,255,255,0.08)',
-          boxShadow: '0 40px 100px rgba(0,0,0,0.55)',
+          boxShadow: '0 12px 32px rgba(0,0,0,0.45)',
         }}
       >
         <span
