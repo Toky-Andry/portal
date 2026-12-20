@@ -5,23 +5,23 @@ import type { CSSProperties, ReactNode } from 'react'
 export const mono: CSSProperties = {
   fontFamily: 'var(--font-mono)',
   fontSize: 11,
-  letterSpacing: '0.2em',
+  letterSpacing: '0.12em',
   textTransform: 'uppercase',
-  color: '#7f8aa8',
+  color: 'var(--secondary)',
 }
 
 export const display: CSSProperties = {
   fontFamily: 'var(--font-display)',
-  fontWeight: 300,
-  color: '#ecebe6',
+  fontWeight: 650,
+  color: 'var(--ink)',
   lineHeight: 1.1,
 }
 
 export const body: CSSProperties = {
   fontFamily: 'var(--font-body)',
-  fontSize: '0.86rem',
+  fontSize: '0.94rem',
   lineHeight: 1.7,
-  color: '#bfc0c4',
+  color: 'var(--secondary)',
 }
 
 export function StopLabel({ index, text }: { index: number; text: string }) {
@@ -29,9 +29,9 @@ export function StopLabel({ index, text }: { index: number; text: string }) {
     <div className="mb-3 flex items-center gap-3">
       <span
         className="inline-block h-px w-7"
-        style={{ background: 'linear-gradient(90deg, #ffb454, rgba(255,180,84,0))' }}
+        style={{ background: 'linear-gradient(90deg, var(--ink), rgba(var(--rgb),0))' }}
       />
-      <span style={{ ...mono, color: '#ffb454' }}>
+      <span style={{ ...mono, color: 'var(--ink)' }}>
         {String(index).padStart(2, '0')} — {text}
       </span>
     </div>
@@ -51,23 +51,23 @@ export function PanelCard({
 }) {
   return (
     <div
-      className={`relative w-full transition-[opacity,transform] duration-500 ease-out ${
+      className={`relative w-full transition-opacity duration-500 ease-out ${
         visible
-          ? 'translate-y-0 opacity-100'
-          : 'pointer-events-none translate-y-8 opacity-0'
+          ? 'opacity-100'
+          : 'opacity-90'
       } ${className}`}
     >
       <div
-        className="relative overflow-hidden"
+        className="relative overflow-hidden rounded-3xl"
         style={{
-          background: 'linear-gradient(160deg, rgba(12,15,24,0.95), rgba(6,8,13,0.94))',
-          border: '1px solid rgba(255,255,255,0.08)',
-          boxShadow: '0 12px 32px rgba(0,0,0,0.45)',
+          background: 'var(--paper)',
+          border: '1px solid rgba(var(--rgb),0.08)',
+          boxShadow: '0 8px 40px rgba(0,0,0,0.035)',
         }}
       >
         <span
-          className="absolute left-0 top-0 h-[2px] w-24"
-          style={{ background: 'linear-gradient(90deg, #ffb454, rgba(255,180,84,0))' }}
+          className="absolute left-0 top-0 hidden"
+          style={{ background: 'linear-gradient(90deg, var(--ink), rgba(var(--rgb),0))' }}
         />
         {padded ? <div className="p-6 sm:p-8">{children}</div> : children}
       </div>
@@ -90,7 +90,7 @@ export function Rich({ text }: { text: string }) {
         <span
           key={i}
           style={{
-            color: mode === 'teal' ? '#ffb454' : mode === 'bold' ? '#ffffff' : undefined,
+            color: mode === 'teal' ? 'var(--ink)' : mode === 'bold' ? 'var(--ink)' : undefined,
             fontWeight: mode === 'normal' ? 400 : 500,
           }}
         >
@@ -108,8 +108,8 @@ export const TAG_STYLE: CSSProperties = {
   fontSize: 11,
   letterSpacing: '0.08em',
   padding: '3px 9px',
-  color: '#9aa1bd',
-  border: '1px solid rgba(255,255,255,0.09)',
-  background: 'rgba(255,255,255,0.02)',
+  color: 'var(--secondary)',
+  border: '1px solid rgba(var(--rgb),0.09)',
+  background: 'rgba(var(--rgb),0.02)',
   whiteSpace: 'nowrap',
 }

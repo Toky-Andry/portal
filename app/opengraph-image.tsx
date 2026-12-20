@@ -16,30 +16,30 @@ export default function OpengraphImage() {
           flexDirection: 'column',
           justifyContent: 'space-between',
           padding: '70px 76px',
-          background: 'linear-gradient(135deg, #0b1018 0%, #07070d 55%, #0a1c1c 100%)',
-          color: '#eef0fa',
+          background: 'linear-gradient(135deg, #111111 0%, #090909 55%, #535353 100%)',
+          color: '#f2f2f2',
           fontFamily: 'sans-serif',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 22, letterSpacing: 6, color: '#8f95b2' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 22, letterSpacing: 6, color: '#9c9c9c' }}>
           <span>CLICKMAN</span>
           <span>PORTFOLIO 2026</span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: 22 }}>
-            <div style={{ width: 44, height: 3, background: '#ffb454', marginRight: 16 }} />
-            <span style={{ fontSize: 22, letterSpacing: 6, color: '#ffb454' }}>DEVELOPER&apos;S ROOM</span>
+            <div style={{ width: 44, height: 3, background: '#c4c4c4', marginRight: 16 }} />
+            <span style={{ fontSize: 22, letterSpacing: 6, color: '#c4c4c4' }}>REMOTE · MADAGASCAR</span>
           </div>
           <div style={{ fontSize: 112, lineHeight: 1.05, letterSpacing: -2 }}>Tokiniaina</div>
-          <div style={{ fontSize: 30, letterSpacing: 10, color: '#bfc0c4', marginTop: 18 }}>
+          <div style={{ fontSize: 30, letterSpacing: 10, color: '#c1c1c1', marginTop: 18 }}>
             ANDRIAMANANTSOA
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontSize: 24, color: '#bfc0c4' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', fontSize: 24, color: '#c1c1c1' }}>
           <span>Fullstack Developer · AI Automation</span>
-          <span style={{ color: '#ffb454' }}>itclickmantoky@gmail.com</span>
+          <span style={{ color: '#c4c4c4' }}>itclickmantoky@gmail.com</span>
         </div>
       </div>
     ),

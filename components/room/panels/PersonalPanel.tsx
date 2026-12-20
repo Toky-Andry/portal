@@ -21,23 +21,23 @@ export default function PersonalPanel({ lang, active }: { lang: Lang; active: bo
         <div className="mb-5 flex items-center gap-4">
           <div
             className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full"
-            style={{ border: '1px solid rgba(255,180,84,0.3)' }}
+            style={{ border: '1px solid rgba(var(--rgb),0.3)' }}
           >
             <Image src="/profile.webp" alt="Tokiniaina Andriamanantsoa" fill sizes="64px" style={{ objectFit: 'cover' }} />
           </div>
           <div>
-            <StopLabel index={4} text={fr ? 'À propos' : 'About'} />
-            <p style={{ ...mono, fontSize: 11, color: '#8f95b2' }}>
-              {fr ? 'Derrière le bureau' : 'Behind the desk'}
+            <StopLabel index={6} text={fr ? 'À propos' : 'About'} />
+            <p style={{ ...mono, fontSize: 11, color: 'var(--secondary)' }}>
+              {'Madagascar · UTC+3'}
             </p>
           </div>
         </div>
 
         <h2 style={{ ...display, fontSize: 'clamp(1.5rem, 3.4vw, 2.1rem)', marginBottom: '0.8rem' }}>
-          {a.h2a} <em style={{ color: '#ffb454', fontStyle: 'normal' }}>{a.h2b}</em>
+          {a.h2a} <em style={{ color: 'var(--ink)', fontStyle: 'normal' }}>{a.h2b}</em>
         </h2>
 
-        <div className="space-y-3" style={{ ...body, fontSize: '0.8rem' }}>
+        <div className="space-y-3" style={{ ...body, fontSize: '0.925rem' }}>
           <p><Rich text={a.p1} /></p>
           <p><Rich text={a.p2} /></p>
           <p><Rich text={a.p3} /></p>
@@ -45,18 +45,18 @@ export default function PersonalPanel({ lang, active }: { lang: Lang; active: bo
 
         <div
           className="mt-5 grid grid-cols-3 gap-3 pt-4"
-          style={{ borderTop: '1px solid rgba(255,255,255,0.07)' }}
+          style={{ borderTop: '1px solid rgba(var(--rgb),0.07)' }}
         >
           {a.stats.map(stat => (
             <div key={stat.label}>
-              <p style={{ ...display, fontSize: 'clamp(1.4rem, 3vw, 1.9rem)', color: '#ffb454' }}>{stat.number}</p>
-              <p style={{ ...mono, fontSize: 11, color: '#8a90ad', marginTop: 2 }}>{stat.label}</p>
+              <p style={{ ...display, fontSize: 'clamp(1.4rem, 3vw, 1.9rem)', color: 'var(--ink)' }}>{stat.number}</p>
+              <p style={{ ...mono, fontSize: 11, color: 'var(--secondary)', marginTop: 2 }}>{stat.label}</p>
             </div>
           ))}
         </div>
 
-        <p style={{ ...mono, fontSize: 11, color: '#7f8aa8', marginTop: '1.3rem', marginBottom: 8 }}>
-          {fr ? 'Sur le bureau' : 'On the desk'}
+        <p style={{ ...mono, fontSize: 11, color: 'var(--secondary)', marginTop: '1.3rem', marginBottom: 8 }}>
+          {fr ? 'Centres d’intérêt' : 'Interests'}
         </p>
         <div className="flex flex-wrap gap-1">
           {HOBBIES[lang].map(hobby => (
@@ -71,8 +71,8 @@ export default function PersonalPanel({ lang, active }: { lang: Lang; active: bo
           style={{
             ...mono,
             fontSize: 11,
-            color: '#ffb454',
-            border: '1px solid rgba(255,180,84,0.3)',
+            color: 'var(--ink)',
+            border: '1px solid rgba(var(--rgb),0.3)',
             padding: '8px 16px',
           }}
         >

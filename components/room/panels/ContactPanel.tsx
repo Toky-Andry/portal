@@ -48,11 +48,11 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
   const channels = [
     {
       href: 'mailto:itclickmantoky@gmail.com',
-      label: fr ? 'Email' : 'Email',
+      label: 'Email',
       value: 'itclickmantoky',
       icon: <MailIcon size={16} />,
       external: false,
-      tone: '#ffb454',
+      tone: 'var(--ink)',
     },
     {
       href: 'https://wa.me/261329320985',
@@ -60,7 +60,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
       value: '+261 32 93 209 85',
       icon: <WhatsAppIcon size={16} />,
       external: true,
-      tone: '#ffb454',
+      tone: 'var(--ink)',
     },
     {
       href: 'https://github.com/Toky-Andry',
@@ -68,14 +68,14 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
       value: '@Toky-Andry',
       icon: <GitHubIcon size={16} />,
       external: true,
-      tone: '#d4d7e6',
+      tone: 'var(--ink)',
     },
   ]
 
   return (
     <PanelCard visible={active}>
       <div className="stop-scroll panel-scroll cf-scroll">
-        <StopLabel index={5} text={fr ? 'Sortie' : 'Exit'} />
+        <StopLabel index={7} text="Contact" />
 
         <div className="mb-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
           <h2 style={{ ...display, fontSize: 'clamp(1.45rem, 3.1vw, 1.95rem)' }}>{t.h2}</h2>
@@ -85,7 +85,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
           >
             <span
               className="flex h-3.5 w-3.5 items-center justify-center rounded-full"
-              style={{ background: '#ffb454', color: '#14100a', boxShadow: '0 0 10px rgba(255,180,84,0.45)' }}
+              style={{ background: 'var(--ink)', color: 'var(--paper)', boxShadow: '0 0 10px rgba(var(--rgb),0.45)' }}
             >
               <CheckIcon size={8} />
             </span>
@@ -93,7 +93,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
           </span>
         </div>
 
-        <p style={{ ...body, fontSize: '0.74rem', color: '#9aa0bd', marginBottom: '0.85rem', lineHeight: 1.6 }}>{t.sub}</p>
+        <p style={{ ...body, fontSize: '0.92rem', color: 'var(--secondary)', marginBottom: '0.85rem', lineHeight: 1.6 }}>{t.sub}</p>
 
         {/* direct channels */}
         <div className="mb-3 grid grid-cols-3 gap-1.5">
@@ -106,25 +106,25 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
                 c.label === 'WhatsApp' ? 'cf-link--wa' : ''
               }`}
               style={{
-                border: '1px solid rgba(255,255,255,0.08)',
-                background: 'rgba(255,255,255,0.02)',
+                border: '1px solid rgba(var(--rgb),0.08)',
+                background: 'rgba(var(--rgb),0.02)',
                 minWidth: 0,
                 borderRadius: 12,
               }}
             >
               <span
                 className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
-                style={{ background: 'rgba(255,255,255,0.05)', color: c.tone }}
+                style={{ background: 'rgba(var(--rgb),0.05)', color: c.tone }}
               >
                 {c.icon}
               </span>
               <span className="min-w-0">
-                <span style={{ ...mono, fontSize: 11, color: '#8a90ad', display: 'block', letterSpacing: '0.12em' }}>
+                <span style={{ ...mono, fontSize: 11, color: 'var(--secondary)', display: 'block', letterSpacing: '0.12em' }}>
                   {c.label}
                 </span>
                 <span
                   className="cf-channel-value block truncate"
-                  style={{ fontFamily: 'var(--font-body)', fontSize: '0.69rem', color: '#eef0fa' }}
+                  style={{ fontFamily: 'var(--font-body)', fontSize: '0.69rem', color: 'var(--ink)' }}
                 >
                   {c.value}
                 </span>
@@ -139,17 +139,17 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
             className="flex flex-col items-center justify-center px-5 py-7 text-center"
             style={{
               borderRadius: 20,
-              border: '1px solid rgba(255,180,84,0.22)',
+              border: '1px solid rgba(var(--rgb),0.22)',
               background:
-                'radial-gradient(ellipse at 50% 0%, rgba(255,180,84,0.1), rgba(255,180,84,0.02) 60%, transparent 100%)',
+                'radial-gradient(ellipse at 50% 0%, rgba(var(--rgb),0.1), rgba(var(--rgb),0.02) 60%, transparent 100%)',
             }}
           >
             <svg width="46" height="46" viewBox="0 0 52 52" fill="none" aria-hidden>
-              <circle cx="26" cy="26" r="24" stroke="rgba(255,180,84,0.35)" strokeWidth="1" />
-              <circle cx="26" cy="26" r="19" fill="rgba(255,180,84,0.08)" />
+              <circle cx="26" cy="26" r="24" stroke="rgba(var(--rgb),0.35)" strokeWidth="1" />
+              <circle cx="26" cy="26" r="19" fill="rgba(var(--rgb),0.08)" />
               <path
                 d="M17 26.5l6 6 12-13"
-                stroke="#ffb454"
+                stroke="var(--ink)"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -168,8 +168,8 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
                 ...mono,
                 fontSize: 11,
                 padding: '9px 16px',
-                color: '#eef0fa',
-                border: '1px solid rgba(255,255,255,0.14)',
+                color: 'var(--ink)',
+                border: '1px solid rgba(var(--rgb),0.14)',
                 background: 'transparent',
                 cursor: 'pointer',
               }}
@@ -193,7 +193,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid sm:grid-cols-2 gap-2">
               <label className="block">
                 <span className="cf-label">{t.name}</span>
                 <input
@@ -234,7 +234,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
               />
               <span
                 className="mt-0.5 block text-right"
-                style={{ ...mono, fontSize: 11, color: '#5d6382', letterSpacing: '0.1em' }}
+                style={{ ...mono, fontSize: 11, color: 'var(--secondary)', letterSpacing: '0.1em' }}
               >
                 {form.message.length} / {MAX_MESSAGE}
               </span>
@@ -246,9 +246,9 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
                 style={{
                   ...mono,
                   fontSize: 11,
-                  color: '#ffb454',
+                  color: 'var(--ink)',
                   letterSpacing: '0.06em',
-                  borderLeft: '2px solid rgba(255,180,84,0.6)',
+                  borderLeft: '2px solid rgba(var(--rgb),0.6)',
                   paddingLeft: 8,
                 }}
               >
@@ -264,10 +264,10 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
                 padding: '10px 22px',
                 borderRadius: 999,
                 background: sending
-                  ? 'rgba(255,180,84,0.16)'
-                  : 'linear-gradient(120deg, #ffb454 0%, #ffb454 55%, #ffb454 140%)',
+                  ? 'rgba(var(--rgb),0.16)'
+                  : 'var(--ink)',
                 border: 'none',
-                color: sending ? '#ffb454' : '#14100a',
+                color: sending ? 'var(--ink)' : 'var(--paper)',
                 fontFamily: 'var(--font-mono)',
                 fontSize: 11,
                 fontWeight: 700,
@@ -284,13 +284,13 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
 
         <div
           className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-3"
-          style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}
+          style={{ borderTop: '1px solid rgba(var(--rgb),0.06)' }}
         >
-          <span style={{ ...mono, fontSize: 11, color: '#5d6382', letterSpacing: '0.1em' }}>
+          <span style={{ ...mono, fontSize: 11, color: 'var(--secondary)', letterSpacing: '0.1em' }}>
             © 2026 Tokiniaina Andriamanantsoa
           </span>
-          <span style={{ ...mono, fontSize: 11, color: '#5d6382', letterSpacing: '0.1em' }}>
-            Next.js · R3F
+          <span style={{ ...mono, fontSize: 11, color: 'var(--secondary)', letterSpacing: '0.1em' }}>
+            Next.js · WebGL
           </span>
         </div>
       </div>

@@ -55,12 +55,13 @@ export default function ProjectRail({
     if (!el) return
     const card = el.querySelector('.cf-slide') as HTMLElement | null
     const step = card ? card.offsetWidth + 14 : el.clientWidth * 0.8
-    el.scrollBy({ left: dir * step, behavior: 'smooth' })
+    el.scrollBy({ left: dir * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const el = railRef.current
     if (!el || e.button !== 0 || e.pointerType === 'touch') return
+    skipClick.current = false
     drag.current = { active: true, x: e.clientX, left: el.scrollLeft, moved: 0 }
     el.style.scrollSnapType = 'none'
     el.style.scrollBehavior = 'auto'
@@ -72,7 +73,10 @@ export default function ProjectRail({
     if (!el || !drag.current.active) return
     const dx = e.clientX - drag.current.x
     drag.current.moved = Math.max(drag.current.moved, Math.abs(dx))
-    el.scrollLeft = drag.current.left - dx
+    if (drag.current.moved > 6) {
+      el.setPointerCapture(e.pointerId)
+      el.scrollLeft = drag.current.left - dx
+    }
   }
 
   const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -82,7 +86,10 @@ export default function ProjectRail({
     el.style.scrollSnapType = ''
     el.style.scrollBehavior = ''
     el.style.cursor = ''
-    if (drag.current.moved > 6) skipClick.current = true
+    if (drag.current.moved > 6) {
+      skipClick.current = true
+      window.setTimeout(() => { skipClick.current = false }, 0)
+    }
     if (el.hasPointerCapture?.(e.pointerId)) el.releasePointerCapture(e.pointerId)
     read()
   }
@@ -90,7 +97,7 @@ export default function ProjectRail({
   return (
     <div onClickCapture={e => { if (skipClick.current) { e.stopPropagation(); e.preventDefault(); skipClick.current = false } }}>
       <div className="mb-2 flex items-center justify-between gap-3">
-        <span style={{ ...mono, fontSize: 11, color: '#7f8aa8', letterSpacing: '0.14em' }}>
+        <span style={{ ...mono, fontSize: 11, color: 'var(--secondary)', letterSpacing: '0.14em' }}>
           {fr ? 'GLISSE POUR TOUT VOIR' : 'SWIPE TO SEE ALL'}
         </span>
         <div className="flex gap-1.5">
@@ -140,12 +147,12 @@ export default function ProjectRail({
               role="button"
               tabIndex={0}
               aria-label={`${project.title} — ${fr ? 'Détails' : 'Details'}`}
-              className="cf-slide group relative flex w-[84%] shrink-0 cursor-pointer select-none flex-col overflow-hidden sm:w-[50%] lg:w-[40%]"
+              className="cf-slide group relative flex w-[84%] shrink-0 cursor-pointer select-none flex-col overflow-hidden sm:w-[50%] lg:w-[64%]"
               style={{
                 minHeight: 292,
                 borderRadius: 14,
-                background: '#070a11',
-                boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)',
+                background: '#111111',
+                boxShadow: 'inset 0 0 0 1px rgba(var(--rgb),0.08)',
               }}
             >
               {/* visual background */}
@@ -165,7 +172,7 @@ export default function ProjectRail({
                   <div
                     className="h-full w-full"
                     style={{
-                      background: `radial-gradient(120% 95% at 12% 0%, ${project.color}3d, transparent 62%), radial-gradient(90% 80% at 100% 100%, ${project.color}26, transparent 60%), linear-gradient(160deg, #101724, #06080e)`,
+                      background: `radial-gradient(120% 95% at 12% 0%, ${project.color}3d, transparent 62%), radial-gradient(90% 80% at 100% 100%, ${project.color}26, transparent 60%), linear-gradient(160deg, #111111, #111111)`,
                     }}
                   />
                 )}
@@ -173,7 +180,7 @@ export default function ProjectRail({
                   className="absolute inset-0"
                   style={{
                     background:
-                      'linear-gradient(to top, rgba(5,7,12,0.97) 12%, rgba(5,7,12,0.72) 46%, rgba(5,7,12,0.18) 78%, transparent 100%)',
+                      'linear-gradient(to top, rgba(7,7,7,0.97) 12%, rgba(7,7,7,0.72) 46%, rgba(7,7,7,0.18) 78%, transparent 100%)',
                   }}
                 />
                 <span
@@ -212,12 +219,12 @@ export default function ProjectRail({
                     {project.category}
                   </span>
                   {project.inProgress && (
-                    <span style={{ ...mono, fontSize: 11, color: '#ffb454' }}>
+                    <span style={{ ...mono, fontSize: 11, color: 'var(--ink)' }}>
                       {fr ? 'En cours' : 'In progress'}
                     </span>
                   )}
                   {project.confidential && (
-                    <span style={{ ...mono, fontSize: 11, color: '#8f95b2' }}>NDA</span>
+                    <span style={{ ...mono, fontSize: 11, color: 'var(--secondary)' }}>NDA</span>
                   )}
                 </div>
 
@@ -228,7 +235,7 @@ export default function ProjectRail({
                     ...body,
                     fontSize: '0.72rem',
                     lineHeight: 1.55,
-                    color: '#a9afc6',
+                    color: 'var(--secondary)',
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
                     WebkitBoxOrient: 'vertical' as const,
@@ -259,7 +266,7 @@ export default function ProjectRail({
                       rel="noopener noreferrer"
                       onClick={e => e.stopPropagation()}
                       className="inline-flex items-center gap-1"
-                      style={{ ...mono, fontSize: 11, color: '#ffb454' }}
+                      style={{ ...mono, fontSize: 11, color: 'var(--ink)' }}
                     >
                       <GlobeIcon size={10} />
                       {fr ? 'En ligne' : 'Live'}
@@ -287,12 +294,12 @@ export default function ProjectRail({
         })}
       </div>
 
-      <div className="mt-1 h-px w-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.07)' }}>
+      <div className="mt-1 h-px w-full overflow-hidden" style={{ background: 'rgba(var(--rgb),0.07)' }}>
         <div
           className="h-full"
           style={{
             width: `${Math.max(12, state.progress * 100)}%`,
-            background: 'linear-gradient(90deg, #ffb454, #ffb454)',
+            background: 'linear-gradient(90deg, var(--ink), var(--ink))',
             transition: 'width .2s linear',
             opacity: 0.7,
           }}

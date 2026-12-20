@@ -1,230 +1,126 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Navbar from '../ui/Navbar'
 import { useLangStore } from '@/store/useLangStore'
 import { STOPS, scrollP } from './config'
+import Guide from './Guide'
 import HeroPanel from './panels/HeroPanel'
+import ServicesPanel from './panels/ServicesPanel'
 import ProjectsPanel from './panels/ProjectsPanel'
-import JourneyPanel from './panels/JourneyPanel'
+import JourneyPanel, { SkillsPanel } from './panels/JourneyPanel'
 import PersonalPanel from './panels/PersonalPanel'
 import ContactPanel from './panels/ContactPanel'
 
-const RoomScene = dynamic(() => import('./RoomScene'), { ssr: false })
+const RoomScene = dynamic(() => import('./RoomScene'), {
+  ssr: false,
+})
+const panels = [
+  HeroPanel,
+  ServicesPanel,
+  ProjectsPanel,
+  JourneyPanel,
+  SkillsPanel,
+  PersonalPanel,
+  ContactPanel,
+]
 
 export default function RoomPortfolio() {
   const { lang } = useLangStore()
   const [active, setActive] = useState(0)
-  const [webgl, setWebgl] = useState(false)
-  const [flat, setFlat] = useState(false)
-  const [ready, setReady] = useState(false)
-  const [veilGone, setVeilGone] = useState(false)
-  const readyRef = useRef(false)
-
-  const markReady = useCallback(() => {
-    if (readyRef.current) return
-    readyRef.current = true
-    setReady(true)
-    window.setTimeout(() => setVeilGone(true), 750)
-  }, [])
-
-  // Safety net: never keep the loading veil for more than 5 seconds.
-  useEffect(() => {
-    const timer = window.setTimeout(markReady, 5000)
-    return () => window.clearTimeout(timer)
-  }, [markReady])
-
-  // Keep the page language in sync with the toggle.
+  const [projectId, setProjectId] = useState<string | null>(null)
+  const [live, setLive] = useState(false)
+  const orbit = useRef<HTMLDivElement>(null)
   useEffect(() => {
     document.documentElement.lang = lang
   }, [lang])
-
-  // Old phone, save-data or no WebGL: keep the content, drop the 3D.
   useEffect(() => {
-    try {
-      const coarse = window.matchMedia('(pointer: coarse)').matches
-      const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-      const weak = coarse || conn?.saveData === true
-      const canvas = document.createElement('canvas')
-      const ok = !weak && !!(canvas.getContext('webgl2') || canvas.getContext('webgl'))
-      setWebgl(ok)
-      setFlat(!ok)
-      if (!ok) markReady()
-    } catch {
-      setWebgl(false)
-      setFlat(true)
-      markReady()
-    }
-  }, [markReady])
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    const check = () =>
+      setLive(!motion.matches && !connection?.saveData && 'WebGL2RenderingContext' in window)
+    check()
+    motion.addEventListener('change', check)
 
-  useEffect(() => {
-    let raf = 0
-    let stepHeight = window.innerHeight || 1
-
-    const measure = () => {
-      const first = document.querySelector<HTMLElement>('[data-stop="0"]')
-      stepHeight = first?.offsetHeight || window.innerHeight || 1
-    }
-
+    // Only remeasure when layout changes. The scroll handler reads cached
+    // section positions, even when fonts load or a service expands.
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'))
+    let anchors: number[] = []
+    let frame = 0
     const update = () => {
-      raf = 0
-      const p = Math.max(0, Math.min(STOPS.length - 1, window.scrollY / stepHeight))
-      scrollP.value = p
-      const index = Math.max(0, Math.min(STOPS.length - 1, Math.round(p)))
-      setActive(prev => (prev === index ? prev : index))
+      frame = 0
+      const y = Math.max(0, window.scrollY)
+      orbit.current?.parentElement?.toggleAttribute('data-scrolled', y > 20)
+      let i = 0
+      while (i + 1 < anchors.length && anchors[i + 1] <= y) i++
+      const next = anchors[i + 1]
+      const fraction = next === undefined ? 0 : (y - anchors[i]) / (next - anchors[i])
+      scrollP.value = i + fraction
+      setActive(i + (next !== undefined && next - y < window.innerHeight * 0.4 ? 1 : 0))
+      // Let the project preview clear the robot before it moves across.
+      const travel = Math.max(0, Math.min(1, (y / window.innerHeight - 0.24) / 0.74))
+      orbit.current?.style.setProperty('--travel', String(travel * travel * (3 - 2 * travel)))
     }
-
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(update)
+    const measure = () => {
+      const end = document.documentElement.scrollHeight - window.innerHeight
+      anchors = sections.map((el) => Math.min(end, el.offsetTop))
+      schedule()
     }
-
-    const onResize = () => {
-      measure()
-      onScroll()
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update)
     }
-
+    const observer = new ResizeObserver(measure)
+    sections.forEach((el) => observer.observe(el))
     measure()
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onResize)
+    // Realign a direct section URL after the local fonts settle, unless
+    // the visitor has started navigating or restored a history entry.
+    const hash = location.hash
+    const target = sections.find((el) => '#' + el.id === hash)
+    const inputs = new AbortController()
+    const cancel = () => inputs.abort()
+    for (const event of ['pointerdown', 'wheel', 'touchstart', 'keydown']) {
+      window.addEventListener(event, cancel, { passive: true, signal: inputs.signal })
+    }
+    const navigation = performance.getEntriesByType('navigation')[0] as
+      | PerformanceNavigationTiming
+      | undefined
+    document.fonts.ready.then(() => {
+      if (!inputs.signal.aborted && target && hash === location.hash && navigation?.type === 'navigate') {
+        target.scrollIntoView({ behavior: 'instant' })
+      }
+      cancel()
+    })
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', measure)
     return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onResize)
-      if (raf) window.cancelAnimationFrame(raf)
+      motion.removeEventListener('change', check)
+      cancel()
+      observer.disconnect()
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', measure)
+      cancelAnimationFrame(frame)
     }
   }, [])
-
-  const goTo = (index: number) => {
-    const sections = document.querySelectorAll<HTMLElement>('[data-stop]')
-    sections[index]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
   return (
-    <div className="relative">
-      {/* fixed background: 3D room if the device can handle it, else gradient */}
-      <div
-        className="fixed inset-0 z-0"
-        style={{ background: 'radial-gradient(ellipse at 50% 30%, #12283c 0%, #080b12 55%, #0b0e14 100%)' }}
-      >
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 22% 58%, rgba(255,180,84,0.10), transparent 45%), radial-gradient(circle at 72% 42%, rgba(255,180,84,0.10), transparent 45%)',
-          }}
-        />
-        {flat && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src="/room-poster.svg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
-        )}
-        {webgl && <RoomScene onReady={markReady} />}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse at 50% 45%, rgba(5,6,10,0) 35%, rgba(5,6,10,0.3) 100%)',
-          }}
-        />
+    <div className={active ? 'exploring' : ''}>
+      <Navbar active={active} />
+
+      <div className="orbit" ref={orbit}>
+        {live && <RoomScene />}
+        <div className="still" aria-hidden />
+        <Guide lang={lang} />
       </div>
-
-      {/* loading veil: blurred content until the 3D scene is ready */}
-      {!veilGone && (
-        <div
-          aria-hidden
-          className={`pointer-events-none fixed inset-0 z-30 flex items-center justify-center transition-opacity duration-700 ${
-            ready ? 'opacity-0' : 'opacity-100'
-          }`}
-          style={{
-            background: 'rgba(5,6,10,0.92)',
-          }}
-        >
-          <span
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: 11,
-              letterSpacing: '0.4em',
-              textTransform: 'uppercase',
-              color: '#ffb454',
-            }}
-          >
-            {lang === 'fr' ? 'Ouverture de la chambre' : 'Opening the room'}
-          </span>
-        </div>
-      )}
-
-      {/* content, one panel per stop */}
-      <div className="relative z-10">
-        {STOPS.map((stop, i) => (
-          <section
-            key={stop.id}
-            id={stop.id}
-            data-stop={i}
-            className="stop-section relative flex w-full items-end justify-center px-4 pb-6 pt-20 sm:px-8 sm:pt-24 lg:items-center lg:pb-10"
-          >
-            {i === 0 && (
-              <div
-                className="pointer-events-none absolute inset-0 -z-10"
-                style={{
-                  background:
-                    'linear-gradient(to bottom, rgba(4,5,9,0) 30%, rgba(4,5,9,0.3) 55%, rgba(4,5,9,0.7) 90%)',
-                }}
-              />
-            )}
-            <div className="mx-auto flex w-full max-w-[1180px] items-end lg:items-center">
-              <div
-                className={`w-full lg:max-w-[560px] ${
-                  stop.side === 'right' ? 'lg:ml-auto' : stop.side === 'center' ? 'mx-auto' : ''
-                }`}
-              >
-                {i === 0 && <HeroPanel lang={lang} active={active === i} />}
-                {i === 1 && <ProjectsPanel lang={lang} active={active === i} />}
-                {i === 2 && <JourneyPanel lang={lang} active={active === i} />}
-                {i === 3 && <PersonalPanel lang={lang} active={active === i} />}
-                {i === 4 && <ContactPanel lang={lang} active={active === i} />}
-              </div>
+      {STOPS.map(({ id }, i) => {
+        const Panel = panels[i]
+        return (
+          <section className="stop-section" key={id} id={id} data-stop={i}>
+            <div className="copy">
+              <Panel lang={lang} active={active === i} projectId={projectId} onProject={setProjectId} />
             </div>
-            {i === 2 && <span id="skills" className="absolute left-0 top-0" aria-hidden />}
           </section>
-        ))}
-      </div>
-
-      {/* stop counter */}
-      <div className="pointer-events-none fixed bottom-5 left-5 z-40 hidden items-center gap-2 md:flex">
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.2em', color: '#ffb454' }}>
-          {String(active + 1).padStart(2, '0')}
-        </span>
-        <span className="h-px w-6" style={{ background: 'rgba(255,255,255,0.22)' }} />
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.16em', color: '#7f8aa8' }}>
-          {String(STOPS.length).padStart(2, '0')} · {STOPS[active].label[lang === 'fr' ? 0 : 1]}
-        </span>
-      </div>
-
-      {/* stop navigation */}
-      <div className="fixed right-3 top-1/2 z-40 hidden -translate-y-1/2 flex-col items-end gap-4 md:flex">
-        {STOPS.map((stop, i) => (
-          <button
-            key={stop.id}
-            onClick={() => goTo(i)}
-            aria-label={stop.label[lang === 'fr' ? 0 : 1]}
-            className="group flex items-center gap-2"
-          >
-            <span
-              className="opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-              style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', color: active === i ? '#ffb454' : '#8a90ad' }}
-            >
-              {stop.label[lang === 'fr' ? 0 : 1]}
-            </span>
-            <span
-              className="block h-1.5 w-1.5"
-              style={{
-                background: active === i ? '#ffb454' : 'rgba(255,255,255,0.28)',
-                boxShadow: active === i ? '0 0 10px #ffb454' : 'none',
-                transition: 'background 0.3s',
-              }}
-            />
-          </button>
-        ))}
-      </div>
+        )
+      })}
     </div>
   )
 }

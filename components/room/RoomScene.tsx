@@ -1,140 +1,175 @@
 'use client'
 
-import { useEffect, useMemo, useRef } from 'react'
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import * as THREE from 'three'
-import Room from './Room'
-import { STOPS, scrollP, smoothstep } from './config'
+import { useEffect, useRef } from 'react'
+import { Matrix3 } from 'three/src/math/Matrix3.js'
+import { Matrix4 } from 'three/src/math/Matrix4.js'
+import { createRobot, fragmentShader, vertexShader } from './Room'
 
-const posA = new THREE.Vector3()
-const posB = new THREE.Vector3()
-const lookA = new THREE.Vector3()
-const lookB = new THREE.Vector3()
-const targetPos = new THREE.Vector3()
-const targetLook = new THREE.Vector3()
-const currentLook = new THREE.Vector3(0, 1.45, -2.6)
+// Clicky has one shader and four shared indexed meshes. Upload them once,
+// then only pass transforms and expression parameters to WebGL per frame.
+function createRenderer(gl: WebGL2RenderingContext) {
+  const program = gl.createProgram()!
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vertexShader],
+    [gl.FRAGMENT_SHADER, fragmentShader],
+  ] as const) {
+    const shader = gl.createShader(type)!
+    gl.shaderSource(shader, source)
+    gl.compileShader(shader)
+    gl.attachShader(program, shader)
+    gl.deleteShader(shader)
+  }
+  gl.linkProgram(program)
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.warn('Clicky', gl.getProgramInfoLog(program))
+    gl.deleteProgram(program)
+    return null
+  }
+  gl.useProgram(program)
+  gl.enable(gl.DEPTH_TEST)
+  gl.enable(gl.CULL_FACE)
 
-function CameraRig() {
-  const { camera, size, invalidate, setDpr } = useThree()
-  const perf = useRef({ frames: 0, time: 0, low: false })
-  const pointer = useRef({ x: 0, y: 0 })
-  const reduceMotion = useRef(false)
-  const moved = useRef(true)
-
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
-    reduceMotion.current = media.matches
-    const onMedia = () => { reduceMotion.current = media.matches }
-    media.addEventListener('change', onMedia)
-
-    // Pointer parallax is skipped on small screens: the 3D is mostly hidden.
-    const onMove = (e: PointerEvent) => {
-      pointer.current = {
-        x: (e.clientX / window.innerWidth) * 2 - 1,
-        y: (e.clientY / window.innerHeight) * 2 - 1,
-      }
-      moved.current = true
-      invalidate()
+  const robot = createRobot()
+  const buffers: WebGLBuffer[] = []
+  const meshes = robot.shapes.map((shape) => {
+    const vao = gl.createVertexArray()
+    gl.bindVertexArray(vao)
+    const index = shape.index!
+    const buffer = gl.createBuffer()!
+    buffers.push(buffer)
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer)
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index.array, gl.STATIC_DRAW)
+    for (const [slot, name] of ['position', 'normal'].entries()) {
+      const attribute = gl.createBuffer()!
+      buffers.push(attribute)
+      gl.bindBuffer(gl.ARRAY_BUFFER, attribute)
+      gl.bufferData(gl.ARRAY_BUFFER, shape.attributes[name].array, gl.STATIC_DRAW)
+      gl.enableVertexAttribArray(slot)
+      gl.vertexAttribPointer(slot, 3, gl.FLOAT, false, 0, 0)
     }
-    window.addEventListener('pointermove', onMove, { passive: true })
-
-    // A scroll moves the camera, so ask for new frames.
-    const onScroll = () => {
-      moved.current = true
-      invalidate()
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-
-    return () => {
-      media.removeEventListener('change', onMedia)
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('scroll', onScroll)
-    }
-  }, [invalidate])
-
-  useFrame((state, delta) => {
-    // Slow machine: after 30 moving frames under ~40 fps, draw fewer pixels.
-    const m = perf.current
-    if (!m.low && delta < 0.1) {
-      m.frames += 1
-      m.time += delta
-      if (m.frames === 30) {
-        if (m.time / m.frames > 0.025) {
-          m.low = true
-          setDpr(0.6)
-        }
-        m.frames = 0
-        m.time = 0
-      }
-    }
-
-    const last = STOPS.length - 1
-    const p = Math.max(0, Math.min(last, scrollP.value))
-    const i = Math.min(Math.floor(p), last)
-    const j = Math.min(i + 1, last)
-    const f = smoothstep(p - i)
-
-    posA.fromArray(STOPS[i].pos)
-    posB.fromArray(STOPS[j].pos)
-    lookA.fromArray(STOPS[i].look)
-    lookB.fromArray(STOPS[j].look)
-
-    targetPos.lerpVectors(posA, posB, f)
-    targetLook.lerpVectors(lookA, lookB, f)
-
-    // On narrow screens the content panel sits at the bottom:
-    // aim a little lower so the object shows above it.
-    if (size.width < 1024 && p > 0.15) targetLook.y -= 0.5
-
-    // small mouse parallax
-    targetPos.x += pointer.current.x * 0.16
-    targetPos.y -= pointer.current.y * 0.1
-
-    const k = reduceMotion.current ? 1 : 1 - Math.pow(0.0015, Math.min(delta, 0.1))
-    camera.position.lerp(targetPos, k)
-    currentLook.lerp(targetLook, k)
-    camera.lookAt(currentLook)
-
-    const settled =
-      camera.position.distanceToSquared(targetPos) < 0.00002 &&
-      currentLook.distanceToSquared(targetLook) < 0.00002
-
-    if (settled && !moved.current) {
-      // Nothing moves now: ask for the next frame only on scroll or pointer move.
-      return false
-    }
-    moved.current = false
-    invalidate()
+    return { vao, count: index.count }
   })
-
-  return null
+  const uniform = (name: string) => gl.getUniformLocation(program, name)
+  const model = uniform('modelViewMatrix'),
+    normal = uniform('normalMatrix'),
+    finish = uniform('finish')
+  const blink = uniform('blink'),
+    happy = uniform('happy'),
+    mail = uniform('mail')
+  const mv = new Matrix4(),
+    n = new Matrix3()
+  const half = Math.tan((16 * Math.PI) / 180)
+  const projection = new Matrix4().makePerspective(-half, half, half, -half, 1, 30)
+  gl.uniformMatrix4fv(uniform('projectionMatrix'), false, projection.elements)
+  return {
+    draw(dt: number, x: number, y: number) {
+      robot.animate(dt, x, y)
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      gl.uniform1f(blink, robot.face.blink)
+      gl.uniform1f(happy, robot.face.happy)
+      gl.uniform1f(mail, robot.face.mail)
+      for (const part of robot.parts) {
+        const mesh = meshes[part.shape]
+        mv.copy(part.node.matrixWorld)
+        mv.elements[14] -= 10
+        gl.uniformMatrix4fv(model, false, mv.elements)
+        gl.uniformMatrix3fv(normal, false, n.getNormalMatrix(mv).elements)
+        gl.uniform1f(finish, part.finish)
+        gl.bindVertexArray(mesh.vao)
+        gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0)
+      }
+    },
+    dispose() {
+      gl.bindVertexArray(null)
+      for (const mesh of meshes) gl.deleteVertexArray(mesh.vao)
+      for (const buffer of buffers) gl.deleteBuffer(buffer)
+      gl.useProgram(null)
+      gl.deleteProgram(program)
+    },
+  }
 }
 
-export default function RoomScene({ onReady }: { onReady?: () => void }) {
-  // Fewer pixels than a full screen: the room is dark and soft, the loss is small.
-  const dpr = useMemo<[number, number]>(() => [0.75, 1], [])
+export default function RoomScene() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const canvas = ref.current!
+    const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, powerPreference: 'low-power' })
+    if (!gl) return
+    let renderer = createRenderer(gl)
+    let frame = 0,
+      last = 0,
+      nextIdle = 0,
+      activeUntil = 0,
+      x = 0,
+      y = 0,
+      visible = false
 
-  return (
-    <Canvas
-      dpr={dpr}
-      frameloop="demand"
-      gl={{ antialias: false, stencil: false }}
-      camera={{ position: [1.6, 3.5, 8.2], fov: 46, near: 0.1, far: 60 }}
-      onCreated={({ invalidate }) => {
-        invalidate()
-        // Wait for two frames: the room is drawn, then the veil can fade out.
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            invalidate()
-            onReady?.()
-          })
-        })
-      }}
-    >
-      <color attach="background" args={['#0b0e14']} />
-      <fog attach="fog" args={['#0b0e14', 9, 26]} />
-      <CameraRig />
-      <Room />
-    </Canvas>
-  )
+    function tick(time: number) {
+      frame = 0
+      if (!visible || document.hidden || !renderer) return
+      // Cap the gentle idle motion at 30 fps. Respond at display rate
+      // during interaction, including the settling part of the motion.
+      if (time < activeUntil || time >= nextIdle) {
+        const interval = 1000 / 30
+        nextIdle = time < activeUntil || time - nextIdle > interval ? time + interval : nextIdle + interval
+        renderer.draw((time - last) / 1000, x, y)
+        last = time
+        if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    function resume() {
+      if (!frame && visible && !document.hidden && renderer) frame = requestAnimationFrame(tick)
+    }
+    function wake() {
+      activeUntil = performance.now() + 850
+    }
+    function move(event: PointerEvent) {
+      if (event.pointerType !== 'mouse') return
+      x = event.clientX / window.innerWidth - 0.5
+      y = event.clientY / window.innerHeight - 0.5
+      wake()
+    }
+    const size = new ResizeObserver(([entry]) => {
+      const pixels = Math.min(960, Math.round(entry.contentRect.width * Math.min(devicePixelRatio, 1.5)))
+      if (pixels && canvas.width !== pixels) {
+        canvas.width = canvas.height = pixels
+        gl.viewport(0, 0, pixels, pixels)
+        wake()
+      }
+    })
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      resume()
+    })
+    function lost(event: Event) {
+      event.preventDefault()
+      renderer = null
+      delete canvas.dataset.ready
+    }
+    const restored = () => {
+      renderer = createRenderer(gl)
+      gl.viewport(0, 0, canvas.width, canvas.height)
+      resume()
+    }
+    visibility.observe(canvas)
+    size.observe(canvas)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('scroll', wake, { passive: true })
+    document.addEventListener('visibilitychange', resume)
+    canvas.addEventListener('webglcontextlost', lost)
+    canvas.addEventListener('webglcontextrestored', restored)
+    return () => {
+      size.disconnect()
+      visibility.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('scroll', wake)
+      document.removeEventListener('visibilitychange', resume)
+      canvas.removeEventListener('webglcontextlost', lost)
+      canvas.removeEventListener('webglcontextrestored', restored)
+      renderer?.dispose()
+    }
+  }, [])
+  return <canvas ref={ref} width={1} height={1} aria-hidden className="absolute inset-0 h-full w-full" />
 }

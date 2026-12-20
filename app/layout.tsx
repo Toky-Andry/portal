@@ -1,17 +1,16 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
-import { Cormorant_Garamond, DM_Sans, Space_Mono } from 'next/font/google'
+import '@fontsource/anton/latin-400.css'
+import '@fontsource/caveat/latin-600.css'
+import './space.css'
+import '@fontsource-variable/dm-sans/index.css'
+import '@fontsource/space-mono/latin-400.css'
 import { Analytics } from '@vercel/analytics/next'
-import Navbar from '@/components/ui/Navbar'
-
-const display = Cormorant_Garamond({ subsets: ['latin'], weight: ['300', '400', '600'], variable: '--f-display', display: 'swap' })
-const sans = DM_Sans({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--f-body', display: 'swap' })
-const mono = Space_Mono({ subsets: ['latin'], weight: ['400', '700'], variable: '--f-mono', display: 'swap' })
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
-const title = 'Tokiniaina Andriamanantsoa — Fullstack Developer'
+const title = 'Tokiniaina Andriamanantsoa | Remote Fullstack Developer & AI Automation'
 const description =
-  'Portfolio de Tokiniaina Andriamanantsoa, développeur Fullstack et automatisation IA. Applications web, interfaces et systèmes.'
+  'Hire a remote fullstack developer based in Madagascar. Explore React, Next.js, Node.js and AI automation projects by Tokiniaina Andriamanantsoa.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -34,7 +33,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
-    siteName: 'Tokiniaina — Developer\'s Room',
+    siteName: 'Tokiniaina — Clickman',
     title,
     description,
     url: '/',
@@ -49,17 +48,20 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#080810',
+  themeColor: '#ffffff',
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try {
+          if (localStorage.getItem('clickman-theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+        } catch {}`,
+          }}
+        />
         <meta name="google-site-verification" content="IM3hp7KhQmSwhe6ljw1dtWqJ1aCx6LCM_ejsbUA3f7U" />
         <script
           type="application/ld+json"
@@ -70,6 +72,8 @@ export default function RootLayout({
               name: 'Tokiniaina Andriamanantsoa',
               url: siteUrl,
               jobTitle: 'Fullstack Developer',
+              knowsAbout: ['React', 'Next.js', 'Node.js', 'AI automation'],
+              workLocation: { '@type': 'Country', name: 'Madagascar' },
               sameAs: ['https://github.com/Toky-Andry'],
               email: 'mailto:itclickmantoky@gmail.com',
             }),
@@ -80,10 +84,8 @@ export default function RootLayout({
         <a href="#main" className="skip-link">
           Skip to content
         </a>
-        <Navbar />
-        <main id="main">
-          {children}
-        </main>
+
+        <main id="main">{children}</main>
         {/* Visit counts without cookies. It only loads on Vercel. */}
         <Analytics />
       </body>

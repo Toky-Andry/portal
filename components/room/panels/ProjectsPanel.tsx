@@ -36,7 +36,22 @@ type Project = {
   confidential: boolean
 }
 
-/* ---------- project window ---------- */
+
+const studies: Record<string, {fr:string[],en:string[]}> = {
+  '10': {
+    fr: ['Repérer les anomalies sur plusieurs serveurs.', 'Un agent Node.js relève les métriques. Fastify et un service Python traitent les mesures et les alertes.', 'Le prototype réunit courbes de charge, incidents et vue 3D des serveurs. Le développement continue.'],
+    en: ['Spot unusual activity across servers.', 'A Node.js agent collects metrics. Fastify and a Python service process readings and alerts.', 'The working prototype combines load charts, incident history and a 3D server view. Development is ongoing.']
+  },
+  '11': {
+    fr: ['Montrer les créations interactives d’un studio dès la visite de son site.', 'J’ai associé chaque section à une scène Three.js avec Vite et JavaScript.', 'Le visiteur explore les scènes 3D directement dans son navigateur, sans installer d’application.'],
+    en: ['Show an interactive studio’s work directly on its website.', 'I paired each section with a Three.js scene using Vite and JavaScript.', 'Visitors explore real-time 3D scenes in their browser without installing an app.']
+  },
+  '01': {
+    fr: ['Planifier les repas de la semaine même sans connexion.', 'J’ai créé une application Android hors ligne avec 52 plats malgaches et une page de téléchargement.', 'Le planning génère la liste de courses. Les utilisateurs peuvent aussi partager leurs menus via WhatsApp.'],
+    en: ['Plan a week of meals without relying on a data connection.', 'I built an offline Android planner with 52 Malagasy dishes and a download page.', 'The weekly plan generates a shopping list. Users can also share menus via WhatsApp.']
+  }
+}
+
 
 function ProjectModal({
   project,
@@ -50,6 +65,7 @@ function ProjectModal({
   onClose: () => void
 }) {
   const [index, setIndex] = useState(0)
+  const study = studies[project.id]?.[fr ? 'fr' : 'en']
   const total = project.images.length
   const hasImages = total > 0
 
@@ -60,17 +76,23 @@ function ProjectModal({
       if (e.key === 'ArrowRight') setIndex(i => Math.min(total - 1, i + 1))
     }
     window.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
+    const main = document.querySelector('main')
+    const previous = document.activeElement
+    if (main) main.inert = true
+    document.querySelector<HTMLButtonElement>('[role="dialog"] button')?.focus({preventScroll:true})
+    document.documentElement.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
+      document.documentElement.style.overflow = ''
+      if (main) main.inert = false
+      if (previous instanceof HTMLElement) previous.focus({preventScroll:true})
     }
   }, [total, onClose])
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-stretch justify-center sm:items-center sm:p-6"
-      style={{ background: 'rgba(3,4,8,0.97)' }}
+      className="project-window fixed inset-0 z-[80] flex items-stretch justify-center sm:items-center sm:p-6"
+      style={{ background: 'rgba(7,7,7,0.97)' }}
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -79,8 +101,8 @@ function ProjectModal({
       <div
         className="modal-in relative flex h-full w-full flex-col overflow-hidden sm:h-auto sm:max-h-[92vh] sm:max-w-[1240px]"
         style={{
-          background: 'linear-gradient(165deg, #0b0f18 0%, #070a11 100%)',
-          border: '1px solid rgba(255,255,255,0.09)',
+          background: 'linear-gradient(165deg, #111111 0%, #111111 100%)',
+          border: '1px solid rgba(var(--rgb),0.09)',
           boxShadow: `0 50px 120px rgba(0,0,0,0.7), 0 0 0 1px ${project.color}14`,
         }}
         onClick={e => e.stopPropagation()}
@@ -92,23 +114,23 @@ function ProjectModal({
         {/* header */}
         <header
           className="flex shrink-0 items-start justify-between gap-4 px-5 py-4"
-          style={{ borderBottom: '1px solid rgba(255,255,255,0.07)' }}
+          style={{ borderBottom: '1px solid rgba(var(--rgb),0.07)' }}
         >
           <div className="min-w-0">
             <div className="mb-1 flex flex-wrap items-center gap-2">
               <span style={{ ...mono, fontSize: 11, color: project.color }}>{project.id}</span>
-              <span style={{ ...mono, fontSize: 11, color: '#8a90ad', border: '1px solid rgba(255,255,255,0.1)', padding: '2px 6px' }}>
+              <span style={{ ...mono, fontSize: 11, color: 'var(--secondary)', border: '1px solid rgba(var(--rgb),0.1)', padding: '2px 6px' }}>
                 {project.category}
               </span>
               {project.inProgress && (
-                <span style={{ ...mono, fontSize: 11, color: '#ffb454', border: '1px solid rgba(255,180,84,0.3)', padding: '2px 6px' }}>
+                <span style={{ ...mono, fontSize: 11, color: 'var(--ink)', border: '1px solid rgba(var(--rgb),0.3)', padding: '2px 6px' }}>
                   {t.inProgress}
                 </span>
               )}
               {project.confidential && (
                 <span
                   className="inline-flex items-center gap-1"
-                  style={{ ...mono, fontSize: 11, color: '#8a90ad', border: '1px solid rgba(255,255,255,0.1)', padding: '2px 6px' }}
+                  style={{ ...mono, fontSize: 11, color: 'var(--secondary)', border: '1px solid rgba(var(--rgb),0.1)', padding: '2px 6px' }}
                 >
                   <LockIcon size={8} />
                   NDA
@@ -125,7 +147,7 @@ function ProjectModal({
             autoFocus
             aria-label={fr ? 'Fermer' : 'Close'}
             className="flex h-9 w-9 shrink-0 items-center justify-center transition-colors"
-            style={{ color: '#c9cee0', border: '1px solid rgba(255,255,255,0.14)', background: 'rgba(255,255,255,0.03)' }}
+            style={{ color: 'var(--secondary)', border: '1px solid rgba(var(--rgb),0.14)', background: 'rgba(var(--rgb),0.03)' }}
           >
             <CloseIcon />
           </button>
@@ -140,8 +162,8 @@ function ProjectModal({
                 <div
                   className="inline-block max-w-full overflow-hidden"
                   style={{
-                    border: '1px solid rgba(255,255,255,0.12)',
-                    background: '#0a0e16',
+                    border: '1px solid rgba(var(--rgb),0.12)',
+                    background: '#111111',
                     boxShadow: `0 24px 60px rgba(0,0,0,0.55), 0 0 40px ${project.color}0f`,
                     borderRadius: 4,
                   }}
@@ -149,12 +171,12 @@ function ProjectModal({
                   {/* browser bar */}
                   <div
                     className="flex items-center gap-2 px-3 py-2"
-                    style={{ background: '#0f141f', borderBottom: '1px solid rgba(255,255,255,0.06)' }}
+                    style={{ background: '#111111', borderBottom: '1px solid rgba(var(--rgb),0.06)' }}
                   >
                     <span className="flex gap-1.5">
-                      <span className="block h-2 w-2 rounded-full" style={{ background: '#ffb454', opacity: 0.75 }} />
-                      <span className="block h-2 w-2 rounded-full" style={{ background: '#ffb454', opacity: 0.75 }} />
-                      <span className="block h-2 w-2 rounded-full" style={{ background: '#ffb454', opacity: 0.75 }} />
+                      <span className="block h-2 w-2 rounded-full" style={{ background: 'var(--ink)', opacity: 0.75 }} />
+                      <span className="block h-2 w-2 rounded-full" style={{ background: 'var(--ink)', opacity: 0.75 }} />
+                      <span className="block h-2 w-2 rounded-full" style={{ background: 'var(--ink)', opacity: 0.75 }} />
                     </span>
                     <span
                       className="truncate"
@@ -162,8 +184,8 @@ function ProjectModal({
                         fontFamily: 'var(--font-mono)',
                         fontSize: 11,
                         letterSpacing: '0.06em',
-                        color: '#7f8aa8',
-                        background: 'rgba(255,255,255,0.04)',
+                        color: 'var(--secondary)',
+                        background: 'rgba(var(--rgb),0.04)',
                         padding: '2px 8px',
                         borderRadius: 2,
                       }}
@@ -172,7 +194,7 @@ function ProjectModal({
                     </span>
                     <span
                       aria-live="polite"
-                      style={{ ...mono, fontSize: 11, color: '#5d6382', marginLeft: 'auto', whiteSpace: 'nowrap' }}
+                      style={{ ...mono, fontSize: 11, color: 'var(--secondary)', marginLeft: 'auto', whiteSpace: 'nowrap' }}
                     >
                       {index + 1}/{total}
                     </span>
@@ -184,7 +206,7 @@ function ProjectModal({
                     src={project.images[index]}
                     alt={`${project.title} ${index + 1}`}
                     className="shot-in block max-h-[62vh] w-auto max-w-full object-contain"
-                    style={{ background: '#05070c' }}
+                    style={{ background: '#111111' }}
                   />
                 </div>
 
@@ -193,7 +215,7 @@ function ProjectModal({
                     onClick={() => setIndex(i => Math.max(0, i - 1))}
                     aria-label="Previous image"
                     className="absolute left-0 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center transition-colors sm:-left-2"
-                    style={{ color: '#e8eaf5', background: 'rgba(5,6,10,0.72)', border: '1px solid rgba(255,255,255,0.15)' }}
+                    style={{ color: 'var(--ink)', background: 'rgba(7,7,7,0.72)', border: '1px solid rgba(var(--rgb),0.15)' }}
                   >
                     <ChevronLeftIcon size={16} />
                   </button>
@@ -203,7 +225,7 @@ function ProjectModal({
                     onClick={() => setIndex(i => Math.min(total - 1, i + 1))}
                     aria-label="Next image"
                     className="absolute right-0 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center transition-colors sm:-right-2"
-                    style={{ color: '#e8eaf5', background: 'rgba(5,6,10,0.72)', border: '1px solid rgba(255,255,255,0.15)' }}
+                    style={{ color: 'var(--ink)', background: 'rgba(7,7,7,0.72)', border: '1px solid rgba(var(--rgb),0.15)' }}
                   >
                     <ChevronRightIcon size={16} />
                   </button>
@@ -217,7 +239,7 @@ function ProjectModal({
                 className="group relative flex flex-1 flex-col items-center justify-center overflow-hidden py-16"
                 style={{
                   border: `1px solid ${project.color}33`,
-                  background: `radial-gradient(ellipse at 50% 0%, ${project.color}18, rgba(255,255,255,0.015) 65%)`,
+                  background: `radial-gradient(ellipse at 50% 0%, ${project.color}18, rgba(var(--rgb),0.015) 65%)`,
                 }}
               >
                 {project.cover && (
@@ -233,7 +255,7 @@ function ProjectModal({
                     <span
                       className="absolute inset-0"
                       style={{
-                        background: `linear-gradient(to top, rgba(7,10,17,0.98) 0%, rgba(7,10,17,0.93) 42%, rgba(7,10,17,0.66) 78%, ${project.color}1f 100%)`,
+                        background: `linear-gradient(to top, rgba(7,7,7,0.98) 0%, rgba(7,7,7,0.93) 42%, rgba(7,7,7,0.66) 78%, ${project.color}1f 100%)`,
                       }}
                     />
                   </>
@@ -265,16 +287,16 @@ function ProjectModal({
                 <span style={{ ...mono, fontSize: 11, color: project.color, letterSpacing: '0.16em' }}>
                   {fr ? 'Voir le site en ligne' : 'Visit the live site'}
                 </span>
-                <span style={{ ...mono, fontSize: 11, color: '#7f8aa8' }}>{project.live.replace(/^https?:\/\//, '')}</span>
+                <span style={{ ...mono, fontSize: 11, color: 'var(--secondary)' }}>{project.live.replace(/^https?:\/\//, '')}</span>
                 </span>
               </a>
             ) : (
               <div
                 className="flex flex-1 flex-col items-center justify-center gap-2 py-14"
-                style={{ border: '1px dashed rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.015)' }}
+                style={{ border: '1px dashed rgba(var(--rgb),0.12)', background: 'rgba(var(--rgb),0.015)' }}
               >
                 <ImageIcon size={26} className="opacity-50" />
-                <p style={{ ...mono, fontSize: 11, color: '#7f8aa8', textAlign: 'center', maxWidth: 240, lineHeight: 1.7 }}>
+                <p style={{ ...mono, fontSize: 11, color: 'var(--secondary)', textAlign: 'center', maxWidth: 240, lineHeight: 1.7 }}>
                   {t.noShots}
                 </p>
               </div>
@@ -292,7 +314,7 @@ function ProjectModal({
                     className="h-10 w-16 shrink-0 cursor-pointer overflow-hidden transition-all duration-200"
                     style={{
                       opacity: i === index ? 1 : 0.4,
-                      border: i === index ? `2px solid ${project.color}` : '2px solid rgba(255,255,255,0.1)',
+                      border: i === index ? `2px solid ${project.color}` : '2px solid rgba(var(--rgb),0.1)',
                       padding: 0,
                       background: 'transparent',
                     }}
@@ -313,20 +335,23 @@ function ProjectModal({
 
           {/* details */}
           <aside
-            className="order-2 shrink-0 px-5 pb-6 pt-4 lg:w-[320px] lg:overflow-y-auto lg:border-l lg:px-6 lg:py-6"
-            style={{ borderColor: 'rgba(255,255,255,0.07)' }}
+            className="order-2 shrink-0 px-5 pb-6 pt-4 lg:w-[380px] lg:overflow-y-auto lg:border-l lg:px-6 lg:py-6"
+            style={{ borderColor: 'rgba(var(--rgb),0.07)' }}
           >
-            <p style={{ ...mono, fontSize: 11, color: '#7f8aa8', marginBottom: 8 }}>
+            <p style={{ ...mono, fontSize: 11, color: 'var(--secondary)', marginBottom: 8 }}>
               {fr ? 'À propos du projet' : 'About this project'}
             </p>
-            <p style={{ ...body, fontSize: '0.82rem' }}>{project.description}</p>
+            {study ? study.map((text,i)=><div key={i} className="mb-3">
+              <h3 className="text-sm font-semibold text-white">{(fr?['Besoin','Solution','Résultat']:['Challenge','Solution','Outcome'])[i]}</h3>
+              <p style={body}>{text}</p>
+            </div>) : <p style={body}>{project.description}</p>}
 
-            <div className="my-5 h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
+            <div className="my-5 h-px w-full" style={{ background: 'rgba(var(--rgb),0.07)' }} />
 
-            <p style={{ ...mono, fontSize: 11, color: '#7f8aa8', marginBottom: 8 }}>{t.stack}</p>
+            <p style={{ ...mono, fontSize: 11, color: 'var(--secondary)', marginBottom: 8 }}>{t.stack}</p>
             <div className="flex flex-wrap gap-1.5">
               {project.tags.map(tag => (
-                <span key={tag} style={{ ...TAG_STYLE, fontSize: 11, padding: '3px 8px', color: '#c6cbe0' }}>
+                <span key={tag} style={{ ...TAG_STYLE, fontSize: 11, padding: '3px 8px', color: 'var(--secondary)' }}>
                   {tag}
                 </span>
               ))}
@@ -334,8 +359,8 @@ function ProjectModal({
 
             {(project.github || project.gitlab || project.live) && (
               <>
-                <div className="my-5 h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
-                <p style={{ ...mono, fontSize: 11, color: '#7f8aa8', marginBottom: 8 }}>{t.links}</p>
+                <div className="my-5 h-px w-full" style={{ background: 'rgba(var(--rgb),0.07)' }} />
+                <p style={{ ...mono, fontSize: 11, color: 'var(--secondary)', marginBottom: 8 }}>{t.links}</p>
                 <div className="flex flex-wrap gap-2">
                   {project.live && (
                     <a
@@ -343,7 +368,7 @@ function ProjectModal({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2"
-                      style={{ ...mono, fontSize: 11, color: '#ffb454', border: '1px solid rgba(255,180,84,0.35)', padding: '7px 12px' }}
+                      style={{ ...mono, fontSize: 11, color: 'var(--ink)', border: '1px solid rgba(var(--rgb),0.35)', padding: '7px 12px' }}
                     >
                       <GlobeIcon size={12} />
                       {fr ? 'Site en ligne' : 'Live site'}
@@ -356,7 +381,7 @@ function ProjectModal({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2"
-                      style={{ ...mono, fontSize: 11, color: '#e8eaf5', border: '1px solid rgba(255,255,255,0.16)', padding: '7px 12px' }}
+                      style={{ ...mono, fontSize: 11, color: 'var(--ink)', border: '1px solid rgba(var(--rgb),0.16)', padding: '7px 12px' }}
                     >
                       <GitHubIcon size={12} />
                       GitHub
@@ -369,7 +394,7 @@ function ProjectModal({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2"
-                      style={{ ...mono, fontSize: 11, color: '#ffb454', border: '1px solid rgba(255,180,84,0.35)', padding: '7px 12px' }}
+                      style={{ ...mono, fontSize: 11, color: 'var(--ink)', border: '1px solid rgba(var(--rgb),0.35)', padding: '7px 12px' }}
                     >
                       <GitLabIcon size={12} />
                       GitLab
@@ -382,8 +407,8 @@ function ProjectModal({
 
             {hasImages && (
               <>
-                <div className="my-5 h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
-                <p style={{ ...mono, fontSize: 11, color: '#7f8aa8' }}>
+                <div className="my-5 h-px w-full" style={{ background: 'rgba(var(--rgb),0.07)' }} />
+                <p style={{ ...mono, fontSize: 11, color: 'var(--secondary)' }}>
                   {fr ? `${total} captures · flèches pour naviguer` : `${total} screenshots · use arrows`}
                 </p>
               </>
@@ -395,10 +420,10 @@ function ProjectModal({
   )
 }
 
-export default function ProjectsPanel({ lang, active }: { lang: Lang; active: boolean }) {
+export default function ProjectsPanel({ lang, active, projectId, onProject }: { lang: Lang; active: boolean; projectId:string|null; onProject:(id:string|null)=>void }) {
   const t = T[lang].projects
   const fr = lang === 'fr'
-  const [open, setOpen] = useState<Project | null>(null)
+  const open = t.items.find(p => p.id === projectId)
 
   const projects = t.items as readonly Project[]
 
@@ -418,7 +443,7 @@ export default function ProjectsPanel({ lang, active }: { lang: Lang; active: bo
         <div className="stop-scroll panel-scroll">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <StopLabel index={2} text={t.label.replace(/^\d+\s*—\s*/, '')} />
+              <StopLabel index={3} text={t.label.replace(/^\d+\s*—\s*/, '')} />
               <h2 style={{ ...display, fontSize: 'clamp(1.8rem, 4vw, 2.6rem)' }}>{t.h2}</h2>
             </div>
             <span
@@ -430,20 +455,20 @@ export default function ProjectsPanel({ lang, active }: { lang: Lang; active: bo
             </span>
           </div>
 
-          <p style={{ ...body, fontSize: '0.75rem', color: '#8f95b2', marginTop: 6, marginBottom: 10 }}>
-            {fr ? 'Tous mes projets. Ouvre une carte pour la stack et les détails.' : 'All my projects. Open a card for the stack and details.'}
+          <p style={{ ...body, fontSize: '0.9rem', color: 'var(--secondary)', marginTop: 6, marginBottom: 10 }}>
+            {fr ? 'Ouvrez un projet pour voir la démo, le code ou les captures disponibles.' : 'Open a project to explore available demos, source code and screenshots.'}
           </p>
 
           <ProjectRail
             projects={projects}
             fr={fr}
-            onOpen={project => setOpen(projects.find(p => p.id === project.id) ?? null)}
+            onOpen={project => onProject(project.id)}
           />
         </div>
       </PanelCard>
 
       {open && createPortal(
-        <ProjectModal project={open} t={labels} fr={fr} onClose={() => setOpen(null)} />,
+        <ProjectModal project={open} t={labels} fr={fr} onClose={() => onProject(null)} />,
         document.body
       )}
     </>
