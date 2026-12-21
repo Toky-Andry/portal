@@ -49,6 +49,9 @@ export default function RoomPortfolio() {
     let anchors: number[] = []
     let frame = 0
     let lastOpacity = -1
+    let lastBreakup = -1
+    let docked = false
+    const portrait = matchMedia('(max-width: 760px) and (orientation: portrait)')
     const update = () => {
       frame = 0
       const y = Math.max(0, window.scrollY)
@@ -59,10 +62,24 @@ export default function RoomPortfolio() {
       const fraction = next === undefined ? 0 : (y - anchors[i]) / (next - anchors[i])
       scrollP.value = i + fraction
       setActive(i + (next !== undefined && next - y < window.innerHeight * 0.4 ? 1 : 0))
-      // Fade the scene before the full-width project index reaches it.
       const height = window.innerHeight
-      const overlap = Math.min(y + height - anchors[2], anchors[3] - y)
-      const opacity = 1 - Math.min(1, Math.max(0, overlap / (height * 0.24)))
+      const mobile = portrait.matches && !motion.matches
+      const shouldDock = mobile && y >= anchors[1] && y < anchors[3]
+      if (shouldDock !== docked) {
+        orbit.current?.toggleAttribute('data-docked', shouldDock)
+        docked = shouldDock
+      }
+      // Both the 3D pieces and the scene opacity follow the same scroll position.
+      const entry = (y + height * (mobile ? 0.93 : 1) - anchors[2]) / (height * 0.32)
+      const breakup = y < anchors[2] && !motion.matches ? Math.min(1, Math.max(0, entry)) : 0
+      scrollP.breakup = breakup
+      if (breakup !== lastBreakup) {
+        orbit.current?.style.setProperty('--breakup', String(breakup))
+        lastBreakup = breakup
+      }
+      const fadeIn = Math.max(0, (anchors[3] - y) / (height * 0.24))
+      const fadeOut = Math.max(0, (entry - 0.2) / 0.8)
+      const opacity = 1 - Math.min(1, fadeOut, fadeIn)
       if (opacity !== lastOpacity) {
         orbit.current?.style.setProperty('--scene-opacity', String(opacity))
         orbit.current?.toggleAttribute('data-obscured', opacity === 0)
@@ -74,6 +91,7 @@ export default function RoomPortfolio() {
     const measure = () => {
       const end = document.documentElement.scrollHeight - window.innerHeight
       anchors = sections.map((el) => Math.min(end, el.offsetTop))
+      orbit.current?.style.setProperty('--dock-top', `${anchors[2] - 107}px`)
       schedule()
     }
     function schedule() {
@@ -103,8 +121,10 @@ export default function RoomPortfolio() {
     })
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', measure)
+    motion.addEventListener('change', measure)
     return () => {
       motion.removeEventListener('change', check)
+      motion.removeEventListener('change', measure)
       cancel()
       observer.disconnect()
       window.removeEventListener('scroll', schedule)

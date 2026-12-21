@@ -8,5 +8,5 @@ export const STOPS = [
   { id: 'contact', label: ['Contact', 'Contact'] },
 ] as const
 
-export const scrollP = { value: 0, greeting: 0 }
+export const scrollP = { value: 0, greeting: 0, breakup: 0 }
 export type Vec3 = [number, number, number]
