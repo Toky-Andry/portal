@@ -21,11 +21,6 @@
 .chapter {
   padding-block: 26px;
 }
-#contact form {
-  border-top: 1px solid var(--line);
-  margin-top: 24px;
-  padding-top: 22px;
-}
 .service-list {
   border-bottom: 1px solid var(--line);
 }
@@ -264,9 +259,7 @@
   @media (prefers-reduced-motion: no-preference) {
     .chapter-title,
     .service,
-    .chapter .section-title,
-    #about .space-y-3 p,
-    #contact form {
+    .chapter .section-title {
       animation: chapter-entry linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
@@ -530,5 +523,237 @@
   .skill-group {
     grid-template-columns: minmax(0, 1fr);
     padding: 15px 0;
+  }
+}
+
+.closing-title {
+  font-size: clamp(52px, 6.8vw, 112px);
+  margin-bottom: clamp(20px, 3.7svh, 38px);
+}
+.about-profile {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.65fr) minmax(0, 1.35fr);
+  gap: clamp(16px, 3vw, 42px);
+  align-items: start;
+  border-block: 1px solid var(--line);
+  padding: 24px 0;
+}
+.about-portrait {
+  max-width: 190px;
+}
+.about-photo {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 4px;
+  background: var(--line);
+}
+.about-photo img {
+  object-fit: cover;
+  filter: grayscale(1);
+}
+.about-portrait figcaption,
+.closing-footer {
+  color: var(--secondary);
+  font-size: 12px;
+}
+.about-portrait figcaption {
+  margin-top: 7px;
+}
+.about-bio h3 {
+  font-size: clamp(20px, 2.5vw, 36px);
+  font-weight: 680;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.about-bio p,
+.contact-intro {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--secondary);
+}
+.about-bio p {
+  margin-top: 12px;
+}
+.about-interests {
+  margin-top: 18px;
+}
+.about-interests h4 {
+  font-weight: 650;
+  font-size: 13px;
+}
+.about-interests p {
+  margin-top: 3px;
+  font-size: 13px;
+}
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-top: 20px;
+}
+.closing-action {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 14px;
+  font-weight: 650;
+}
+.closing-action:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.contact-intro {
+  max-width: 55ch;
+  margin-bottom: 22px;
+}
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.contact-message {
+  position: relative;
+  min-width: 0;
+}
+.contact-identity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.contact-form label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+.contact-form input,
+.contact-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 8px 10px;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 3%, var(--paper));
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+.contact-form textarea {
+  resize: vertical;
+}
+.contact-trap {
+  position: absolute;
+  inset-inline-start: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.contact-count {
+  text-align: right;
+  font-size: 12px;
+  color: var(--secondary);
+  margin: 4px 0 10px;
+}
+.contact-form [role='alert'] {
+  border-inline-start: 2px solid var(--ink);
+  padding-inline-start: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+.contact-direct h3,
+.contact-success h3 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.contact-direct ul {
+  margin-top: 5px;
+}
+.contact-channel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.contact-channel strong,
+.contact-channel small {
+  display: block;
+  line-height: 1.35;
+}
+.contact-channel strong {
+  font-size: 13px;
+}
+.contact-channel small {
+  color: var(--secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.contact-channel:hover strong {
+  text-decoration: underline;
+}
+.contact-success {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.closing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 30px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.closing-footer .resume-link {
+  font-size: inherit;
+}
+@media (min-width: 560px) and (max-width: 760px), (min-width: 1070px) {
+  .contact-layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .about-profile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .about-portrait {
+    max-width: 120px;
+  }
+}
+@keyframes portrait-entry {
+  from {
+    clip-path: inset(8% 0 0);
+    opacity: 0.6;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .about-photo {
+      animation: portrait-entry linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 85%;
+    }
+    .contact-direct {
+      animation: chapter-entry linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
   }
 }

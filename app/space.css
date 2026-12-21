@@ -489,15 +489,6 @@ html:has(.guide[open]) {
 .next-link:hover {
   text-decoration: underline;
 }
-#about p {
-  line-height: 1.6;
-}
-#about h2 {
-  overflow-wrap: anywhere;
-}
-.cf-field {
-  font-size: 15px;
-}
 @media (max-width: 1150px) {
   .mast nav {
     font-size: 14px;
@@ -662,22 +653,8 @@ html:has(.guide[open]) {
     position: static;
     transform: none;
   }
-  .cf-channel-value {
-    display: none;
-  }
-  .cf-field {
-    font-size: 16px;
-  }
   #contact {
     padding-bottom: 70px;
-  }
-  .cf-link {
-    flex-direction: column;
-    padding: 6px 0;
-    gap: 3px;
-  }
-  .cf-link span {
-    letter-spacing: 0 !important;
   }
 }
 @media (max-width: 370px) {
@@ -720,15 +697,6 @@ html:has(.guide[open]) {
   .meet span {
     top: calc(32% - 24% * var(--travel));
     right: calc(95% - 18% * var(--travel));
-  }
-}
-@media (min-width: 761px) and (max-width: 1160px) {
-  .cf-channel-value {
-    display: none;
-  }
-  .cf-link {
-    flex-direction: column;
-    gap: 4px;
   }
 }
 @media (max-height: 639px) and (min-width: 650px) and (orientation: landscape) {

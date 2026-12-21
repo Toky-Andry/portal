@@ -1,86 +1,56 @@
-'use client'
-
 import Image from 'next/image'
 import { T } from '@/lib/translations'
 import type { Lang } from '@/store/useLangStore'
-import { PanelCard, Rich, StopLabel, TAG_STYLE, body, display, mono } from '../ui'
-import { ArrowRightIcon, FileTextIcon } from '../icons'
+import { Rich } from '../ui'
+import { ArrowRightIcon } from '../icons'
 
-const HOBBIES = {
-  fr: ['Veille tech', 'Design 3D', 'Musique', 'Café noir', 'Open source'],
-  en: ['Tech watch', '3D design', 'Music', 'Black coffee', 'Open source'],
+const interests = {
+  fr: 'Veille tech, design 3D, musique, café noir et open source',
+  en: 'Tech watch, 3D design, music, black coffee and open source',
 }
 
-export default function PersonalPanel({ lang, active }: { lang: Lang; active: boolean }) {
-  const a = T[lang].about
+export default function PersonalPanel({ lang }: { lang: Lang }) {
+  const about = T[lang].about
   const fr = lang === 'fr'
 
   return (
-    <PanelCard visible={active}>
-      <div className="stop-scroll panel-scroll">
-        <div className="mb-5 flex items-center gap-4">
-          <div
-            className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full"
-            style={{ border: '1px solid rgba(var(--rgb),0.3)' }}
-          >
-            <Image src="/profile.webp" alt="Tokiniaina Andriamanantsoa" fill sizes="64px" style={{ objectFit: 'cover' }} />
+    <>
+      <h2 className="chapter-title closing-title">{fr ? 'À propos' : 'About'}</h2>
+      <div className="about-profile">
+        <figure className="about-portrait">
+          <div className="about-photo">
+            <Image
+              src="/profile.webp"
+              alt={`${about.h2a} ${about.h2b}`}
+              fill
+              sizes="(max-width: 480px) 120px, 190px"
+              unoptimized
+            />
           </div>
-          <div>
-            <StopLabel index={6} text={fr ? 'À propos' : 'About'} />
-            <p style={{ ...mono, fontSize: 11, color: 'var(--secondary)' }}>
-              {'Madagascar · UTC+3'}
-            </p>
+          <figcaption>Madagascar · UTC+3</figcaption>
+        </figure>
+        <div className="about-bio">
+          <h3>{about.h2a} {about.h2b}</h3>
+          <p>
+            {fr
+              ? 'Je développe des applications web, de l’interface à la base de données, et j’automatise les tâches répétitives avec l’IA.'
+              : 'I build web applications, from the interface to the database, and use AI to automate repetitive tasks.'}
+          </p>
+          <p><Rich text={about.p3} /></p>
+          <div className="about-interests">
+            <h4>{fr ? 'Centres d’intérêt' : 'Interests'}</h4>
+            <p>{interests[lang]}</p>
           </div>
         </div>
-
-        <h2 style={{ ...display, fontSize: 'clamp(1.5rem, 3.4vw, 2.1rem)', marginBottom: '0.8rem' }}>
-          {a.h2a} <em style={{ color: 'var(--ink)', fontStyle: 'normal' }}>{a.h2b}</em>
-        </h2>
-
-        <div className="space-y-3" style={{ ...body, fontSize: '0.925rem' }}>
-          <p><Rich text={a.p1} /></p>
-          <p><Rich text={a.p2} /></p>
-          <p><Rich text={a.p3} /></p>
-        </div>
-
-        <div
-          className="mt-5 grid grid-cols-3 gap-3 pt-4"
-          style={{ borderTop: '1px solid rgba(var(--rgb),0.07)' }}
-        >
-          {a.stats.map(stat => (
-            <div key={stat.label}>
-              <p style={{ ...display, fontSize: 'clamp(1.4rem, 3vw, 1.9rem)', color: 'var(--ink)' }}>{stat.number}</p>
-              <p style={{ ...mono, fontSize: 11, color: 'var(--secondary)', marginTop: 2 }}>{stat.label}</p>
-            </div>
-          ))}
-        </div>
-
-        <p style={{ ...mono, fontSize: 11, color: 'var(--secondary)', marginTop: '1.3rem', marginBottom: 8 }}>
-          {fr ? 'Centres d’intérêt' : 'Interests'}
-        </p>
-        <div className="flex flex-wrap gap-1">
-          {HOBBIES[lang].map(hobby => (
-            <span key={hobby} style={{ ...TAG_STYLE, fontSize: 11, padding: '2px 8px' }}>{hobby}</span>
-          ))}
-        </div>
-
-        <a
-          href={fr ? '/CV/FR.pdf' : '/CV/ENG.pdf'}
-          download
-          className="mt-5 inline-flex items-center gap-2"
-          style={{
-            ...mono,
-            fontSize: 11,
-            color: 'var(--ink)',
-            border: '1px solid rgba(var(--rgb),0.3)',
-            padding: '8px 16px',
-          }}
-        >
-          <FileTextIcon size={13} />
-          {fr ? 'Télécharger le CV' : 'Download resume'}
-          <ArrowRightIcon size={13} />
+      </div>
+      <div className="about-actions">
+        <a className="closing-action" href="#contact">
+          {fr ? 'Me contacter' : 'Get in touch'} <ArrowRightIcon size={16} />
+        </a>
+        <a className="resume-link" href={fr ? '/CV/FR.pdf' : '/CV/ENG.pdf'} download>
+          {fr ? 'Télécharger le CV' : 'Download my CV'} <span aria-hidden>↓</span>
         </a>
       </div>
-    </PanelCard>
+    </>
   )
 }
