@@ -9,7 +9,6 @@
   --line: #dedede;
 }
 :root[data-theme='dark'],
-.cf-slide,
 .project-window {
   color-scheme: dark;
   --paper: #080808;
@@ -23,8 +22,7 @@ body {
   background: var(--paper);
   color: var(--ink);
 }
-.project-window,
-.cf-slide {
+.project-window {
   color: var(--ink);
 }
 html {

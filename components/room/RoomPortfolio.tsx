@@ -48,6 +48,7 @@ export default function RoomPortfolio() {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'))
     let anchors: number[] = []
     let frame = 0
+    let lastOpacity = -1
     const update = () => {
       frame = 0
       const y = Math.max(0, window.scrollY)
@@ -58,7 +59,15 @@ export default function RoomPortfolio() {
       const fraction = next === undefined ? 0 : (y - anchors[i]) / (next - anchors[i])
       scrollP.value = i + fraction
       setActive(i + (next !== undefined && next - y < window.innerHeight * 0.4 ? 1 : 0))
-      // Let the project preview clear the robot before it moves across.
+      // Fade the scene before the full-width project index reaches it.
+      const height = window.innerHeight
+      const overlap = Math.min(y + height - anchors[2], anchors[3] - y)
+      const opacity = 1 - Math.min(1, Math.max(0, overlap / (height * 0.24)))
+      if (opacity !== lastOpacity) {
+        orbit.current?.style.setProperty('--scene-opacity', String(opacity))
+        orbit.current?.toggleAttribute('data-obscured', opacity === 0)
+        lastOpacity = opacity
+      }
       const travel = Math.max(0, Math.min(1, (y / window.innerHeight - 0.24) / 0.74))
       orbit.current?.style.setProperty('--travel', String(travel * travel * (3 - 2 * travel)))
     }
@@ -106,7 +115,7 @@ export default function RoomPortfolio() {
     <div className={active ? 'exploring' : ''}>
       <Navbar active={active} />
 
-      <div className="orbit" ref={orbit}>
+      <div className="orbit" ref={orbit} data-covered={!!projectId}>
         {live && <RoomScene />}
         <div className="still" aria-hidden />
         <Guide lang={lang} />

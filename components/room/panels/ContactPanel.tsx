@@ -78,7 +78,7 @@ export default function ContactPanel({ lang, active }: { lang: Lang; active: boo
         <StopLabel index={7} text="Contact" />
 
         <div className="mb-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-          <h2 style={{ ...display, fontSize: 'clamp(1.45rem, 3.1vw, 1.95rem)' }}>{t.h2}</h2>
+          <h2 className="section-title">{t.h2}</h2>
           <span
             className="cf-badge inline-flex items-center gap-1.5"
             style={{ ...mono, fontSize: 11, padding: '4px 10px', letterSpacing: '0.12em' }}

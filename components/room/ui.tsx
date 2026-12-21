@@ -38,39 +38,10 @@ export function StopLabel({ index, text }: { index: number; text: string }) {
   )
 }
 
-export function PanelCard({
-  visible,
-  children,
-  className = '',
-  padded = true,
-}: {
-  visible: boolean
-  children: ReactNode
-  className?: string
-  padded?: boolean
-}) {
+export function PanelCard({ visible, children }: { visible: boolean; children: ReactNode }) {
   return (
-    <div
-      className={`relative w-full transition-opacity duration-500 ease-out ${
-        visible
-          ? 'opacity-100'
-          : 'opacity-90'
-      } ${className}`}
-    >
-      <div
-        className="relative overflow-hidden rounded-3xl"
-        style={{
-          background: 'var(--paper)',
-          border: '1px solid rgba(var(--rgb),0.08)',
-          boxShadow: '0 8px 40px rgba(0,0,0,0.035)',
-        }}
-      >
-        <span
-          className="absolute left-0 top-0 hidden"
-          style={{ background: 'linear-gradient(90deg, var(--ink), rgba(var(--rgb),0))' }}
-        />
-        {padded ? <div className="p-6 sm:p-8">{children}</div> : children}
-      </div>
+    <div className="chapter" data-current={visible}>
+      {children}
     </div>
   )
 }
@@ -95,7 +66,7 @@ export function Rich({ text }: { text: string }) {
           }}
         >
           {token}
-        </span>
+        </span>,
       )
     }
   })
