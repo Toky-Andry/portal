@@ -13,7 +13,7 @@
 
 * { box-sizing: border-box; padding: 0; margin: 0; }
 
-html { scroll-behavior: smooth; }
+html[data-scroll-ready] { scroll-behavior: smooth; }
 
 body {
   background-color: var(--paper);
@@ -48,7 +48,7 @@ body {
 .stop-scroll::-webkit-scrollbar { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html[data-scroll-ready] { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

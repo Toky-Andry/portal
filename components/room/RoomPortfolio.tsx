@@ -96,8 +96,9 @@ export default function RoomPortfolio() {
       | undefined
     document.fonts.ready.then(() => {
       if (!inputs.signal.aborted && target && hash === location.hash && navigation?.type === 'navigate') {
-        target.scrollIntoView({ behavior: 'instant' })
+        window.scrollTo({ top: target.offsetTop, behavior: 'instant' })
       }
+      document.documentElement.setAttribute('data-scroll-ready', '')
       cancel()
     })
     window.addEventListener('scroll', schedule, { passive: true })

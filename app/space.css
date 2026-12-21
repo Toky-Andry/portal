@@ -454,20 +454,17 @@ html:has(.guide[open]) {
   line-height: 1.1;
   margin: 15px 0 22px;
 }
-.service,
-.skill {
+.service {
   border-top: 1px solid var(--line);
 }
 .service button,
-.skill h3,
 .next-link,
 .choice {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.service button,
-.skill h3 {
+.service button {
   text-align: left;
   font-weight: 600;
   font-size: 17px;
@@ -478,15 +475,11 @@ html:has(.guide[open]) {
   margin-left: auto;
 }
 .service p,
-.skill p,
 .guide p {
   color: var(--secondary);
   line-height: 1.6;
   font-size: 15px;
   padding-bottom: 18px;
-}
-.skill h3 {
-  padding-bottom: 5px;
 }
 .next-link {
   margin-top: 22px;
@@ -495,9 +488,6 @@ html:has(.guide[open]) {
 }
 .next-link:hover {
   text-decoration: underline;
-}
-#experience .space-y-3 > div {
-  margin-top: 24px;
 }
 #about p {
   line-height: 1.6;

@@ -1,84 +1,94 @@
-'use client'
-
 import { T } from '@/lib/translations'
 import type { Lang } from '@/store/useLangStore'
-import { PanelCard, StopLabel, body, display, mono, TAG_STYLE } from '../ui'
-import { CodeIcon, ServerIcon, SparkIcon, WrenchIcon } from '../icons'
+import { ArrowUpRightIcon, CodeIcon, ServerIcon, SparkIcon, WrenchIcon } from '../icons'
 
-const OTHER_TOOLS = ['Flutter', 'Docker', 'Figma', 'Stripe', 'Vercel', 'Postman']
-
-export default function JourneyPanel({ lang, active }: { lang: Lang; active: boolean }) {
-  const exp = T[lang].experience
-
+export default function JourneyPanel({ lang }: { lang: Lang }) {
   const fr = lang === 'fr'
+  const { jobs } = T[lang].experience
+
   return (
-    <PanelCard visible={active}>
-      <StopLabel index={4} text={fr ? 'Expérience' : 'Experience'} />
-      <h2 className="section-title">{exp.h2}</h2>
-      <a className="next-link mb-6" download href={fr ? '/CV/FR.pdf' : '/CV/ENG.pdf'}>
-        {fr ? 'Télécharger mon CV' : 'Download my CV'} ↓
-      </a>
-      <div className="space-y-3">
-        {exp.jobs.map((job) => (
-          <div
-            key={job.role + job.period}
-            className="pl-4"
-            style={{ borderLeft: `2px solid var(--line)` }}
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <h3 style={{ ...display, fontSize: '1.05rem' }}>{job.role}</h3>
-              <span style={{ ...mono, fontSize: 11, color: 'var(--secondary)' }}>{job.period}</span>
-            </div>
-            <p style={{ ...mono, fontSize: 11, color: 'var(--ink)', marginTop: 2 }}>
-              {job.company} · {job.location}
-            </p>
-            <p style={{ ...body, fontSize: '0.91rem', marginTop: 6 }}>{job.description}</p>
-            <div className="mt-2 flex flex-wrap gap-1">
-              {job.tags.map((tag) => (
-                <span key={tag} style={{ ...TAG_STYLE, fontSize: 11, padding: '2px 6px' }}>
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
+    <>
+      <div className="resume-heading">
+        <h2 className="chapter-title">{fr ? 'Parcours' : 'Experience'}</h2>
+        <a className="resume-link" download href={fr ? '/CV/FR.pdf' : '/CV/ENG.pdf'}>
+          {fr ? 'Télécharger mon CV' : 'Download my CV'} <span aria-hidden>↓</span>
+        </a>
       </div>
-    </PanelCard>
+      <ol className="career-timeline">
+        {jobs.map((job) => (
+          <li key={job.role + job.period}>
+            <p className="career-period">{job.period}</p>
+            <div className="career-entry">
+              <p className="career-company">
+                <strong>{job.company}</strong>
+                <span>{fr && job.location === 'Remote' ? 'À distance' : job.location}</span>
+              </p>
+              <h3>{job.role}</h3>
+              <p className="career-description">{job.description}</p>
+              <ul className="career-tools" aria-label={fr ? 'Technologies utilisées' : 'Technologies used'}>
+                {job.tags.map((tag) => <li key={tag}>{tag}</li>)}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </>
   )
 }
 
-const tools = [
-  ['React', 'Next.js', 'TypeScript', 'Vue.js', 'Tailwind CSS', 'Bootstrap'],
-  ['Node.js', 'Express', 'Python', 'PHP', 'Laravel', 'Fastify', 'REST API', 'JWT'],
-  ['PostgreSQL', 'MySQL', 'MongoDB', 'Firebase', 'Git', 'GitLab'],
-  ['OpenAI API', 'Claude API', 'Prompt engineering', 'n8n', 'Make', 'Python', 'LangChain'],
-]
+const skillGroups = [
+  {
+    Icon: CodeIcon,
+    tools: ['React', 'Next.js', 'TypeScript', 'Vue.js', 'Tailwind CSS', 'Bootstrap'],
+  },
+  {
+    Icon: ServerIcon,
+    tools: ['Node.js', 'Express', 'Python', 'PHP', 'Laravel', 'Fastify', 'REST API', 'JWT'],
+  },
+  {
+    Icon: WrenchIcon,
+    tools: ['PostgreSQL', 'MySQL', 'MongoDB', 'Firebase', 'Git', 'GitLab'],
+  },
+  {
+    Icon: SparkIcon,
+    tools: ['OpenAI API', 'Claude API', 'Prompt engineering', 'n8n', 'Make', 'Python', 'LangChain'],
+  },
+] as const
 
-export function SkillsPanel({ lang, active }: { lang: Lang; active: boolean }) {
-  const sk = T[lang].skills
+const otherTools = ['Flutter', 'Docker', 'Figma', 'Stripe', 'Vercel', 'Postman']
+
+function ToolList({ tools }: { tools: readonly string[] }) {
   return (
-    <PanelCard visible={active}>
-      <StopLabel index={5} text={lang === 'fr' ? 'Compétences' : 'Skills'} />
-      <h2 className="section-title">{sk.h2}</h2>
-      {sk.categories.map((cat, i) => {
-        const Icon = [CodeIcon, ServerIcon, WrenchIcon, SparkIcon][i]
-        return (
-          <div key={cat.name} className="skill">
-            <h3>
-              <Icon size={18} />
-              {cat.name}
-            </h3>
-            <p>{tools[i].join(' · ')}</p>
-          </div>
-        )
-      })}
-      <div className="skill">
-        <h3>{sk.others}</h3>
-        <p>{OTHER_TOOLS.join(' · ')}</p>
+    <ul className="tool-list">
+      {tools.map((tool) => <li key={tool}>{tool}</li>)}
+    </ul>
+  )
+}
+
+export function SkillsPanel({ lang }: { lang: Lang }) {
+  const fr = lang === 'fr'
+  const { categories, others } = T[lang].skills
+
+  return (
+    <>
+      <div className="resume-heading">
+        <h2 className="chapter-title">{fr ? 'Compétences' : 'Skills'}</h2>
+        <a className="resume-link" href="https://github.com/Toky-Andry">
+          GitHub <ArrowUpRightIcon size={16} />
+        </a>
       </div>
-      <a className="next-link" href="https://github.com/Toky-Andry">
-        GitHub ↗
-      </a>
-    </PanelCard>
+      <div className="skill-directory">
+        {skillGroups.map(({ Icon, tools }, index) => (
+          <div className="skill-group" key={categories[index].name}>
+            <h3><Icon size={20} />{fr && index === 2 ? 'Données et outils' : categories[index].name}</h3>
+            <ToolList tools={tools} />
+          </div>
+        ))}
+        <div className="skill-group">
+          <h3><WrenchIcon size={20} />{others}</h3>
+          <ToolList tools={otherTools} />
+        </div>
+      </div>
+    </>
   )
 }

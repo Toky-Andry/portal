@@ -21,27 +21,6 @@
 .chapter {
   padding-block: 26px;
 }
-.chapter .skill h3 {
-  font-size: clamp(20px, 1.7vw, 30px);
-  letter-spacing: -0.04em;
-}
-.chapter .skill p {
-  max-width: 44ch;
-}
-#experience .space-y-3 > div {
-  position: relative;
-  padding: 0 0 12px 24px;
-}
-#experience .space-y-3 > div:before {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: -6px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--ink);
-}
 #contact form {
   border-top: 1px solid var(--line);
   margin-top: 24px;
@@ -286,8 +265,6 @@
     .chapter-title,
     .service,
     .chapter .section-title,
-    .chapter .skill,
-    #experience .space-y-3 > div,
     #about .space-y-3 p,
     #contact form {
       animation: chapter-entry linear both;
@@ -366,5 +343,192 @@
   }
   .work-row {
     scroll-margin-top: 72px;
+  }
+}
+
+.resume-heading {
+  margin-bottom: clamp(24px, 4svh, 42px);
+}
+.resume-heading .chapter-title {
+  font-size: clamp(40px, 5.85vw, 100px);
+  margin-bottom: 12px;
+}
+.resume-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.career-timeline {
+  --date-column: clamp(108px, 11vw, 155px);
+  position: relative;
+  display: grid;
+}
+.career-timeline::before,
+.career-timeline::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--date-column);
+  width: 1px;
+  background: var(--line);
+  pointer-events: none;
+}
+.career-timeline::after {
+  display: none;
+}
+.career-timeline > li {
+  display: grid;
+  grid-template-columns: var(--date-column) minmax(0, 1fr);
+}
+.career-period {
+  padding: 25px 24px 0 0;
+  color: var(--secondary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.career-entry {
+  position: relative;
+  border-top: 1px solid var(--line);
+  padding: 22px 0 24px 24px;
+}
+.career-entry::before {
+  content: '';
+  position: absolute;
+  top: 25px;
+  left: -4px;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.career-timeline > li:first-child .career-entry::before {
+  background: var(--ink);
+}
+.career-company {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.career-company strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+.career-entry h3 {
+  margin: 5px 0 8px;
+  font-size: clamp(18px, 2vw, 27px);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.career-description {
+  max-width: 54ch;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--secondary);
+}
+.career-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 13px;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 550;
+}
+.skill-directory {
+  border-bottom: 1px solid var(--line);
+}
+.skill-group {
+  display: grid;
+  grid-template-columns: minmax(130px, 0.8fr) minmax(0, 1.2fr);
+  gap: 12px 20px;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+}
+.skill-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(16px, 1.55vw, 22px);
+  line-height: 1.15;
+  font-weight: 630;
+  letter-spacing: -0.025em;
+}
+.skill-group h3 svg {
+  flex: none;
+}
+.tool-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tool-list li {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+@keyframes trace-career {
+  from {
+    transform: scaleY(0);
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .career-timeline {
+      view-timeline-name: --career-scroll;
+    }
+    .career-timeline::after {
+      display: block;
+      background: var(--ink);
+      transform-origin: top;
+      animation: trace-career linear both;
+      animation-timeline: --career-scroll;
+      animation-range: entry 0% exit 0%;
+    }
+    .skill-group .tool-list {
+      animation: chapter-entry linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@media (max-width: 520px) {
+  .resume-heading .chapter-title {
+    font-size: clamp(36px, 11vw, 58px);
+  }
+  .career-timeline {
+    --date-column: 0px;
+  }
+  .career-timeline > li {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 18px;
+    padding-bottom: 24px;
+  }
+  .career-period {
+    padding: 0 0 8px;
+  }
+  .career-entry {
+    border: 0;
+    padding: 0;
+  }
+  .career-entry::before {
+    top: auto;
+    bottom: calc(100% + 13px);
+    left: -22px;
+  }
+  .skill-group {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 15px 0;
   }
 }
